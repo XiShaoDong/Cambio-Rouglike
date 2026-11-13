@@ -1,0 +1,538 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 3720" width="1920" height="3720">
+<title>KONG Avatar 手部 / 持牌动作设计 v3（参考：酒馆手部细节 + 单手握）</title>
+<style>
+  text{font-family:"PingFang SC","Noto Sans SC","Helvetica Neue",system-ui,sans-serif;fill:#F1F3F9}
+  .t2{fill:#A3ADC0}.tm{fill:#909AAD}.ta{fill:#FFFFFF}.tf{fill:#8294FF}.tc{fill:#E8B86D}.ts{fill:#53C99A}.tw{fill:#E8B86D}.td{fill:#E06A7A}
+  .f10{font-size:10px}.f11{font-size:11px}.f12{font-size:12px}.f13{font-size:13px}.f14{font-size:14px}.f16{font-size:16px}.f18{font-size:18px}.f20{font-size:20px}.f22{font-size:22px}.f24{font-size:24px}.f32{font-size:32px}
+  .b{font-weight:600}.c{text-anchor:middle;dominant-baseline:central}.v{dominant-baseline:central}.e{text-anchor:end;dominant-baseline:central}
+  .panel{fill:#151821;stroke:#2A3140;stroke-width:2}
+  .card{fill:#F1F3F9;stroke:#4A5368;stroke-width:1.5}
+  .cardback{fill:#1E2330;stroke:#8294FF;stroke-width:2}
+  .arm{stroke:#C99B7E;stroke-linecap:round;fill:none}
+  .sleeve{stroke:#6E3B44;stroke-linecap:round;fill:none}
+  .skin{fill:#C99B7E;stroke:#8A5F49;stroke-width:1.2}
+  .nail{fill:#E8C4A8;stroke:#8A5F49;stroke-width:0.8}
+  .robot{fill:#C99B7E;stroke:#8A5F49;stroke-width:1.2}
+  .robotdark{fill:#6E3B44}
+  .arrow{stroke:#8294FF;stroke-width:2;fill:none}
+  .tag{fill:#252F52;stroke:#8294FF;stroke-width:1}
+</style>
+
+<rect width="1920" height="3720" fill="#0B0D12"/>
+
+<!-- ================= Header ================= -->
+<text x="40" y="52" class="f32 b">KONG Avatar 手部 / 持牌动作设计 v3</text>
+<text x="40" y="86" class="f14 t2">参考「酒馆」手部细节：指甲/指腹/转台姿态 · 握牌=拇指压面四指托背 · 支持单手握 · FP 短小臂 · 3P 肘收身侧</text>
+<text x="40" y="112" class="f13 tm">目标：手部有实体模型、手指能合拢握牌；抽牌→抬起→看牌→放下连续动作；3P 与 1P 都不穿模、不奇怪。</text>
+<text x="40" y="140" class="f13 tc">握法：HOLD 默认双手扇形（可切单手扇）；LIFT / PEEK 用单手；拇指压牌面下缘、四指在牌后；指甲+指腹细节；IDLE=放松爪形手。</text>
+
+<!-- ================= A. Third-person storyboard ================= -->
+<text x="40" y="188" class="f22 b">A · 第三人称（其他玩家看 Robot 双臂；观众大多看到牌背）</text>
+<text x="40" y="214" class="f13 tm">动作链：IDLE → REACH → GRASP → LIFT（单手）→ PEEK（单手弯肘举牌） → PLACE → RELEASE → IDLE</text>
+
+<!-- Frame A1 -->
+<g transform="translate(40,240)">
+  <rect width="600" height="300" rx="14" class="panel"/>
+  <text x="18" y="30" class="f16 b">1 · IDLE</text>
+  <text x="18" y="52" class="f12 tm">放松爪形手，搭在桌沿</text>
+  <line x1="20" y1="244" x2="580" y2="244" stroke="#353C4D"/>
+  <circle cx="300" cy="78" r="30" class="robot"/>
+  <rect x="268" y="108" width="64" height="112" rx="18" class="robotdark"/>
+  <line x1="326" y1="132" x2="360" y2="200" class="sleeve" stroke-width="24"/>
+  <line x1="360" y1="200" x2="356" y2="230" class="arm" stroke-width="15"/>
+  <g transform="translate(356,234)">
+    <rect x="-15" y="-10" width="30" height="24" rx="9" class="robot"/>
+    <rect x="-14" y="-16" width="8" height="12" rx="3" class="robot"/><rect x="-4" y="-18" width="8" height="13" rx="3" class="robot"/><rect x="6" y="-17" width="8" height="12" rx="3" class="robot"/><rect x="14" y="-14" width="7" height="10" rx="3" class="robot"/>
+  </g>
+  <text x="300" y="282" class="c f12 tm">手指半卷、拇指靠拢，手背朝上</text>
+</g>
+
+<!-- Frame A2 -->
+<g transform="translate(660,240)">
+  <rect width="600" height="300" rx="14" class="panel"/>
+  <text x="18" y="30" class="f16 b">2 · REACH</text>
+  <text x="18" y="52" class="f12 tm">上臂前伸，手掌张开对准牌</text>
+  <line x1="20" y1="244" x2="580" y2="244" stroke="#353C4D"/>
+  <circle cx="290" cy="78" r="30" class="robot"/>
+  <rect x="258" y="108" width="64" height="112" rx="18" class="robotdark"/>
+  <line x1="320" y1="132" x2="396" y2="180" class="sleeve" stroke-width="24"/>
+  <line x1="396" y1="180" x2="448" y2="208" class="arm" stroke-width="15"/>
+  <g transform="translate(448,208) rotate(-26)">
+    <rect x="-15" y="-10" width="30" height="22" rx="9" class="robot"/>
+    <rect x="-14" y="10" width="7" height="14" rx="3" class="robot"/><rect x="-5" y="10" width="7" height="16" rx="3" class="robot"/><rect x="4" y="10" width="7" height="14" rx="3" class="robot"/><rect x="12" y="10" width="6" height="11" rx="3" class="robot"/>
+  </g>
+  <rect x="444" y="230" width="56" height="76" rx="6" class="card"/>
+  <text x="472" y="260" class="c f12 b" fill="#151821">7</text>
+  <text x="300" y="282" class="c f12 tm">目标：桌面上的牌 / 抽牌堆顶</text>
+</g>
+
+<!-- Frame A3 -->
+<g transform="translate(1300,240)">
+  <rect width="600" height="300" rx="14" class="panel"/>
+  <text x="18" y="30" class="f16 b">3 · GRASP</text>
+  <text x="18" y="52" class="f12 tm">拇指压牌面下缘，四指绕到牌后</text>
+  <line x1="20" y1="244" x2="580" y2="244" stroke="#353C4D"/>
+  <circle cx="290" cy="78" r="30" class="robot"/>
+  <rect x="258" y="108" width="64" height="112" rx="18" class="robotdark"/>
+  <line x1="320" y1="132" x2="396" y2="180" class="sleeve" stroke-width="24"/>
+  <line x1="396" y1="180" x2="446" y2="206" class="arm" stroke-width="15"/>
+  <rect x="434" y="200" width="56" height="76" rx="6" class="cardback"/>
+  <g transform="translate(446,206) rotate(-14)">
+    <rect x="-15" y="-8" width="30" height="22" rx="9" class="robot"/>
+    <rect x="8" y="-2" width="12" height="8" rx="4" class="robot" transform="rotate(30 8 -2)"/>
+    <rect x="-14" y="10" width="7" height="12" rx="3" class="robot"/><rect x="-5" y="10" width="7" height="13" rx="3" class="robot"/><rect x="4" y="10" width="7" height="12" rx="3" class="robot"/>
+  </g>
+  <text x="300" y="282" class="c f12 tm">观众看到牌背 + 包过来的指尖</text>
+</g>
+
+<!-- Frame A4 -->
+<g transform="translate(40,560)">
+  <rect width="600" height="300" rx="14" class="panel"/>
+  <text x="18" y="30" class="f16 b">4 · LIFT（单手）</text>
+  <text x="18" y="52" class="f12 tm">右手单手握牌抬起，左手保持 IDLE</text>
+  <line x1="20" y1="244" x2="580" y2="244" stroke="#353C4D"/>
+  <circle cx="300" cy="78" r="30" class="robot"/>
+  <rect x="268" y="108" width="64" height="112" rx="18" class="robotdark"/>
+  <line x1="330" y1="134" x2="368" y2="184" class="sleeve" stroke-width="24"/>
+  <line x1="368" y1="184" x2="322" y2="136" class="arm" stroke-width="15"/>
+  <rect x="292" y="58" width="56" height="78" rx="6" class="cardback"/>
+  <g transform="translate(322,138) rotate(-6)">
+    <rect x="-15" y="-8" width="30" height="22" rx="9" class="robot"/>
+    <rect x="-13" y="-12" width="8" height="10" rx="3" class="robot"/><rect x="-3" y="-13" width="8" height="11" rx="3" class="robot"/><rect x="7" y="-12" width="8" height="10" rx="3" class="robot"/>
+  </g>
+  <text x="300" y="282" class="c f12 tm">单手：拇指在牌面（朝自己），四指在牌后</text>
+</g>
+
+<!-- Frame A5 -->
+<g transform="translate(660,560)">
+  <rect width="600" height="300" rx="14" class="panel"/>
+  <text x="18" y="30" class="f16 b">5 · PEEK（单手弯肘举牌）</text>
+  <text x="18" y="52" class="f12 tm">肘收身侧，小臂把牌送到眼前</text>
+  <line x1="20" y1="244" x2="580" y2="244" stroke="#353C4D"/>
+  <circle cx="300" cy="72" r="30" class="robot"/>
+  <circle cx="290" cy="68" r="4" fill="#151821"/><circle cx="310" cy="68" r="4" fill="#151821"/>
+  <rect x="268" y="102" width="64" height="118" rx="18" class="robotdark"/>
+  <line x1="330" y1="130" x2="372" y2="184" class="sleeve" stroke-width="24"/>
+  <line x1="372" y1="184" x2="286" y2="112" class="arm" stroke-width="15"/>
+  <rect x="238" y="42" width="56" height="78" rx="6" class="cardback"/>
+  <g transform="translate(286,114) rotate(-32)">
+    <rect x="-15" y="-8" width="30" height="22" rx="9" class="robot"/>
+    <rect x="8" y="-2" width="12" height="8" rx="4" class="robot" transform="rotate(30 8 -2)"/>
+    <rect x="-13" y="-12" width="8" height="10" rx="3" class="robot"/><rect x="-3" y="-13" width="8" height="11" rx="3" class="robot"/><rect x="7" y="-12" width="8" height="10" rx="3" class="robot"/>
+  </g>
+  <text x="300" y="282" class="c f12 tm">观众全程只看牌背；头微微转向牌</text>
+</g>
+
+<!-- Frame A6 -->
+<g transform="translate(1300,560)">
+  <rect width="600" height="300" rx="14" class="panel"/>
+  <text x="18" y="30" class="f16 b">6 · PLACE / RELEASE</text>
+  <text x="18" y="52" class="f12 tm">手臂下放，牌落桌后拇指先滑开</text>
+  <line x1="20" y1="244" x2="580" y2="244" stroke="#353C4D"/>
+  <circle cx="290" cy="78" r="30" class="robot"/>
+  <rect x="258" y="108" width="64" height="112" rx="18" class="robotdark"/>
+  <line x1="320" y1="132" x2="388" y2="182" class="sleeve" stroke-width="24"/>
+  <line x1="388" y1="182" x2="434" y2="208" class="arm" stroke-width="15"/>
+  <rect x="452" y="230" width="56" height="76" rx="6" class="card"/>
+  <text x="480" y="260" class="c f12 b" fill="#151821">7</text>
+  <g transform="translate(434,208) rotate(-16)">
+    <rect x="-15" y="-10" width="30" height="22" rx="9" class="robot"/>
+    <rect x="-14" y="10" width="7" height="14" rx="3" class="robot"/><rect x="-5" y="10" width="7" height="16" rx="3" class="robot"/><rect x="4" y="10" width="7" height="14" rx="3" class="robot"/><rect x="12" y="10" width="6" height="11" rx="3" class="robot"/>
+  </g>
+  <text x="300" y="282" class="c f12 tm">掌根先落桌，拇指沿牌面滑开，最后松指</text>
+</g>
+
+<!-- ================= B0 Idle ================= -->
+<text x="40" y="920" class="f22 b">B · 第一人称（3D 三视图表达）+ IDLE</text>
+<text x="40" y="948" class="f13 tm">FP 只露"手 + 一小段小臂"；肩在身体左右两侧；大臂斜前下、小臂斜前上；PEEK 肘不动只抬小臂。IDLE=放松爪形手（指尖微卷朝内）。</text>
+
+<g transform="translate(40,972)">
+  <rect width="1840" height="280" rx="16" class="panel"/>
+  <text x="20" y="32" class="f16 b">B0 · IDLE 待机（参考 FP-Idle / 3P-Idle）</text>
+  <g transform="translate(20,56)">
+    <rect width="880" height="200" rx="12" fill="#10141C" stroke="#2A3140"/>
+    <text x="14" y="24" class="f13 b">FP · IDLE</text>
+    <polygon points="180,60 700,60 840,190 40,190" fill="#141C29" stroke="#212C3C"/>
+    <path d="M170 200 L225 172" class="sleeve" stroke-width="34"/>
+    <path d="M225 172 L258 160" class="arm" stroke-width="22"/>
+    <g transform="translate(282,148) rotate(-6)">
+      <rect x="-28" y="-16" width="56" height="36" rx="14" class="robot"/>
+      <rect x="-26" y="-28" width="11" height="16" rx="5" class="robot"/><rect x="-12" y="-31" width="11" height="18" rx="5" class="robot"/><rect x="2" y="-30" width="11" height="17" rx="5" class="robot"/><rect x="15" y="-27" width="10" height="14" rx="5" class="robot"/>
+      <rect x="16" y="-6" width="16" height="10" rx="4" class="robot" transform="rotate(-24 16 -6)"/>
+    </g>
+    <path d="M750 200 L695 172" class="sleeve" stroke-width="34"/>
+    <path d="M695 172 L662 160" class="arm" stroke-width="22"/>
+    <g transform="translate(638,148) rotate(6)">
+      <rect x="-28" y="-16" width="56" height="36" rx="14" class="robot"/>
+      <rect x="15" y="-28" width="11" height="16" rx="5" class="robot"/><rect x="1" y="-31" width="11" height="18" rx="5" class="robot"/><rect x="-13" y="-30" width="11" height="17" rx="5" class="robot"/><rect x="-25" y="-27" width="10" height="14" rx="5" class="robot"/>
+      <rect x="-32" y="-6" width="16" height="10" rx="4" class="robot" transform="rotate(24 -32 -6)"/>
+    </g>
+    <text x="440" y="184" class="c f11 tm">指尖微卷朝内、拇指在上（放松爪形）；小臂只露一小段</text>
+  </g>
+  <g transform="translate(940,56)">
+    <rect width="880" height="200" rx="12" fill="#10141C" stroke="#2A3140"/>
+    <text x="14" y="24" class="f13 b">3P · IDLE</text>
+    <rect x="20" y="92" width="840" height="60" fill="#141C29" stroke="#212C3C"/>
+    <text x="440" y="124" class="c f11 tm">桌面</text>
+    <rect x="360" y="152" width="160" height="44" rx="16" class="robotdark"/>
+    <path d="M390 170 L330 122" class="sleeve" stroke-width="26"/>
+    <path d="M330 122 L308 106" class="arm" stroke-width="16"/>
+    <g transform="translate(300,100) rotate(-8)">
+      <rect x="-24" y="-14" width="48" height="28" rx="11" class="robot"/>
+      <rect x="-21" y="-22" width="8" height="12" rx="3" class="robot"/><rect x="-10" y="-24" width="8" height="13" rx="3" class="robot"/><rect x="1" y="-23" width="8" height="12" rx="3" class="robot"/><rect x="11" y="-20" width="7" height="10" rx="3" class="robot"/>
+    </g>
+    <path d="M490 170 L550 122" class="sleeve" stroke-width="26"/>
+    <path d="M550 122 L572 106" class="arm" stroke-width="16"/>
+    <g transform="translate(580,100) rotate(8)">
+      <rect x="-24" y="-14" width="48" height="28" rx="11" class="robot"/>
+      <rect x="13" y="-22" width="8" height="12" rx="3" class="robot"/><rect x="2" y="-24" width="8" height="13" rx="3" class="robot"/><rect x="-9" y="-23" width="8" height="12" rx="3" class="robot"/><rect x="-18" y="-20" width="7" height="10" rx="3" class="robot"/>
+    </g>
+    <text x="440" y="184" class="c f11 tm">放松爪形手搭桌沿（3P 越肩视角）</text>
+  </g>
+</g>
+
+<!-- B1 HOLD -->
+<g transform="translate(40,1276)">
+  <rect width="1840" height="470" rx="16" class="panel"/>
+  <text x="20" y="34" class="f16 b">B1 · 持牌 HOLD —— 三视图（默认双手扇形；可切单手）</text>
+  <g transform="translate(20,60)">
+    <rect width="560" height="380" rx="12" fill="#10141C" stroke="#2A3140"/>
+    <text x="14" y="26" class="f13 b">俯视（XZ）</text>
+    <rect x="10" y="40" width="540" height="74" fill="#141C29" stroke="#212C3C"/>
+    <text x="280" y="80" class="c f11 tm">桌 面</text>
+    <rect x="170" y="300" width="220" height="64" rx="20" class="robotdark"/>
+    <text x="280" y="334" class="c f11 t2">身体</text>
+    <circle cx="180" cy="318" r="11" fill="#8294FF"/><circle cx="380" cy="318" r="11" fill="#8294FF"/>
+    <text x="146" y="322" class="e f10 t2">左肩</text><text x="414" y="322" class="f10 t2">右肩</text>
+    <path d="M180 318 L136 268" class="sleeve" stroke-width="18"/>
+    <path d="M136 268 L246 226" class="arm" stroke-width="12"/>
+    <path d="M380 318 L424 268" class="sleeve" stroke-width="18"/>
+    <path d="M424 268 L314 226" class="arm" stroke-width="12"/>
+    <circle cx="246" cy="226" r="9" class="robot"/><circle cx="314" cy="226" r="9" class="robot"/>
+    <rect x="252" y="176" width="56" height="76" rx="6" class="card"/>
+    <text x="280" y="216" class="c f12 b" fill="#151821">7</text>
+    <text x="120" y="200" class="f10 t2">肘外</text>
+    <text x="280" y="374" class="c f11 tm">↑ 前 = 朝桌心；双拇指并排压在扇面下缘</text>
+  </g>
+  <g transform="translate(600,60)">
+    <rect width="380" height="380" rx="12" fill="#10141C" stroke="#2A3140"/>
+    <text x="14" y="26" class="f13 b">侧视（前 → 右）</text>
+    <line x1="16" y1="150" x2="364" y2="150" stroke="#353C4D" stroke-width="2"/>
+    <text x="330" y="140" class="e f10 t2">桌面</text>
+    <circle cx="58" cy="140" r="24" class="robot"/>
+    <rect x="34" y="166" width="48" height="150" rx="16" class="robotdark"/>
+    <circle cx="72" cy="210" r="10" fill="#8294FF"/>
+    <path d="M72 210 L146 248" class="sleeve" stroke-width="20"/>
+    <circle cx="146" cy="248" r="9" fill="#8294FF"/>
+    <path d="M146 248 L280 192" class="arm" stroke-width="13"/>
+    <rect x="270" y="132" width="44" height="62" rx="6" class="card" transform="rotate(-24 292 163)"/>
+    <text x="84" y="278" class="f10 t2">大臂 斜前下</text>
+    <text x="192" y="246" class="f10 t2">小臂 斜前上（短）</text>
+    <text x="330" y="122" class="e f10 tc">拇指压面</text>
+    <text x="190" y="366" class="c f11 tm">小臂 ≈ 大臂长度；牌在胸/桌高度，点数对着自己</text>
+  </g>
+  <g transform="translate(1000,60)">
+    <rect width="410" height="380" rx="12" fill="#10141C" stroke="#2A3140"/>
+    <text x="14" y="26" class="f13 b">FP · 双手扇形（默认）</text>
+    <polygon points="60,80 350,80 400,330 20,330" fill="#141C29" stroke="#212C3C"/>
+    <g transform="translate(205,262)">
+      <g transform="rotate(-21)"><rect x="-33" y="-98" width="66" height="98" rx="6" class="card"/><text x="-24" y="-34" class="f13 b" fill="#C94F61">9</text></g>
+      <g transform="rotate(-7)"><rect x="-33" y="-98" width="66" height="98" rx="6" class="card"/><text x="-22" y="-34" class="f14 b" fill="#151821">7</text><text x="10" y="-16" class="e f11 b" fill="#C94F61">♥</text></g>
+      <g transform="rotate(7)"><rect x="-33" y="-98" width="66" height="98" rx="6" class="card"/><text x="0" y="-34" class="f14 b" fill="#151821">J</text></g>
+      <g transform="rotate(21)"><rect x="-33" y="-98" width="66" height="98" rx="6" class="card"/><text x="4" y="-34" class="f13 b" fill="#151821">K</text></g>
+    </g>
+    <path d="M46 366 L94 320" class="sleeve" stroke-width="36"/>
+    <path d="M94 320 L118 302" class="arm" stroke-width="22"/>
+    <path d="M364 366 L316 320" class="sleeve" stroke-width="36"/>
+    <path d="M316 320 L292 302" class="arm" stroke-width="22"/>
+    <g transform="translate(120,298) rotate(-16)">
+      <rect x="-24" y="-12" width="46" height="25" rx="10" class="robot"/>
+      <rect x="14" y="-16" width="22" height="10" rx="4" class="robot" transform="rotate(-14 14 -16)"/>
+    </g>
+    <g transform="translate(290,298) rotate(16)">
+      <rect x="-22" y="-12" width="46" height="25" rx="10" class="robot"/>
+      <rect x="-36" y="-16" width="22" height="10" rx="4" class="robot" transform="rotate(14 -36 -16)"/>
+    </g>
+    <text x="210" y="366" class="c f11 tm">牌以底边中点为轴展开；拇指压下缘两角，双手分居轴心两侧不重叠</text>
+  </g>
+  <g transform="translate(1430,60)">
+    <rect width="410" height="380" rx="12" fill="#10141C" stroke="#2A3140"/>
+    <text x="14" y="26" class="f13 b">FP · 单手扇（可选主方案）</text>
+    <polygon points="60,80 350,80 400,330 20,330" fill="#141C29" stroke="#212C3C"/>
+    <g transform="translate(200,258)">
+      <g transform="rotate(-30)"><rect x="-29" y="-90" width="58" height="90" rx="6" class="card"/><text x="-21" y="-30" class="f12 b" fill="#C94F61">9</text></g>
+      <g transform="rotate(-15)"><rect x="-29" y="-90" width="58" height="90" rx="6" class="card"/><text x="-20" y="-30" class="f13 b" fill="#151821">7</text></g>
+      <g transform="rotate(0)"><rect x="-30" y="-92" width="60" height="92" rx="6" class="card"/><text x="-20" y="-30" class="f13 b" fill="#151821">J</text></g>
+      <g transform="rotate(15)"><rect x="-29" y="-90" width="58" height="90" rx="6" class="card"/><text x="-2" y="-30" class="f13 b" fill="#151821">Q</text></g>
+      <g transform="rotate(30)"><rect x="-29" y="-90" width="58" height="90" rx="6" class="card"/><text x="-4" y="-30" class="f12 b" fill="#151821">K</text></g>
+    </g>
+    <g transform="translate(200,262) rotate(-4)">
+      <rect x="-86" y="4" width="118" height="15" rx="7" class="robot"/>
+    </g>
+    <path d="M396 370 L306 330" class="sleeve" stroke-width="36"/>
+    <path d="M306 330 L272 314" class="arm" stroke-width="22"/>
+    <g transform="translate(256,306) rotate(10)">
+      <rect x="-26" y="-12" width="48" height="25" rx="10" class="robot"/>
+      <rect x="14" y="10" width="8" height="13" rx="3" class="robot"/><rect x="4" y="11" width="8" height="14" rx="3" class="robot"/>
+    </g>
+    <g transform="translate(296,236) rotate(30)">
+      <rect x="-8" y="-6" width="10" height="14" rx="3" class="robot"/><rect x="2" y="-2" width="9" height="14" rx="3" class="robot"/>
+    </g>
+    <text x="205" y="366" class="c f11 tm">单手握：拇指横压下缘，四指在牌后；牌以底边中点为轴展开</text>
+  </g>
+</g>
+
+<!-- B2 PEEK -->
+<g transform="translate(40,1770)">
+  <rect width="1840" height="470" rx="16" class="panel"/>
+  <text x="20" y="34" class="f16 b">B2 · 看牌 PEEK —— 单手举牌三视图（肘不动，小臂抬高）</text>
+  <g transform="translate(20,60)">
+    <rect width="560" height="380" rx="12" fill="#10141C" stroke="#2A3140"/>
+    <text x="14" y="26" class="f13 b">俯视（XZ）</text>
+    <rect x="10" y="40" width="540" height="74" fill="#141C29" stroke="#212C3C"/>
+    <text x="280" y="80" class="c f11 tm">桌 面</text>
+    <rect x="170" y="300" width="220" height="64" rx="20" class="robotdark"/>
+    <text x="280" y="334" class="c f11 t2">身体</text>
+    <circle cx="180" cy="318" r="11" fill="#8294FF"/><circle cx="380" cy="318" r="11" fill="#8294FF"/>
+    <text x="146" y="322" class="e f10 t2">左肩</text><text x="414" y="322" class="f10 t2">右肩</text>
+    <path d="M380 318 L424 268" class="sleeve" stroke-width="18"/>
+    <path d="M424 268 L316 190" class="arm" stroke-width="12"/>
+    <circle cx="316" cy="190" r="9" class="robot"/>
+    <path d="M180 318 L150 276" class="sleeve" stroke-width="18" opacity=".55"/>
+    <circle cx="148" cy="270" r="8" class="robot" opacity=".7"/>
+    <rect x="254" y="138" width="60" height="84" rx="6" class="card"/>
+    <text x="284" y="182" class="c f12 b" fill="#151821">7</text>
+    <text x="392" y="230" class="f10 t2">右手</text>
+    <text x="118" y="248" class="f10 t2">左手 IDLE</text>
+    <text x="280" y="374" class="c f11 tm">只有右小臂抬起；左手停在身侧（与 HOLD 肘位相同）</text>
+  </g>
+  <g transform="translate(600,60)">
+    <rect width="380" height="380" rx="12" fill="#10141C" stroke="#2A3140"/>
+    <text x="14" y="26" class="f13 b">侧视（前 → 右）</text>
+    <line x1="16" y1="150" x2="364" y2="150" stroke="#353C4D" stroke-width="2"/>
+    <text x="330" y="140" class="e f10 t2">桌面</text>
+    <circle cx="58" cy="126" r="24" class="robot"/>
+    <circle cx="66" cy="120" r="3.5" fill="#151821"/>
+    <rect x="34" y="166" width="48" height="150" rx="16" class="robotdark"/>
+    <circle cx="72" cy="210" r="10" fill="#8294FF"/>
+    <path d="M72 210 L146 248" class="sleeve" stroke-width="20"/>
+    <circle cx="146" cy="248" r="9" fill="#8294FF"/>
+    <path d="M146 248 L268 124" class="arm" stroke-width="13"/>
+    <rect x="258" y="62" width="44" height="62" rx="6" class="card" transform="rotate(-40 280 93)"/>
+    <text x="80" y="278" class="f10 t2">大臂 斜前下（不变）</text>
+    <text x="184" y="232" class="f10 t2">小臂 抬高</text>
+    <text x="314" y="56" class="e f10 tc">牌贴到眼前</text>
+    <text x="190" y="366" class="c f11 tm">单手：拇指压面，牌面正好对着眼睛</text>
+  </g>
+  <g transform="translate(1000,60)">
+    <rect width="820" height="380" rx="12" fill="#10141C" stroke="#2A3140"/>
+    <text x="14" y="26" class="f13 b">第一人称相机（单手举牌，拇指压面下缘）</text>
+    <polygon points="150,120 670,120 800,352 20,352" fill="#141C29" stroke="#212C3C"/>
+    <g transform="translate(430,220) rotate(-2)">
+      <rect x="-70" y="-98" width="140" height="196" rx="8" class="card"/>
+      <text x="-48" y="-40" class="f24 b" fill="#151821">7</text>
+      <text x="50" y="72" class="e f18 b" fill="#C94F61">♥</text>
+    </g>
+    <path d="M770 372 L600 330" class="sleeve" stroke-width="40"/>
+    <path d="M600 330 L536 306" class="arm" stroke-width="26"/>
+    <g transform="translate(516,300) rotate(10)">
+      <rect x="-27" y="-13" width="52" height="28" rx="11" class="robot"/>
+      <rect x="-42" y="-16" width="20" height="12" rx="5" class="robot" transform="rotate(20 -42 -16)"/>
+      <rect x="17" y="11" width="8" height="14" rx="3" class="robot"/><rect x="7" y="12" width="8" height="15" rx="3" class="robot"/><rect x="-3" y="12" width="8" height="14" rx="3" class="robot"/>
+    </g>
+    <g transform="translate(300,330) rotate(4)">
+      <rect x="-24" y="-12" width="46" height="24" rx="10" class="robot" opacity=".85"/>
+      <rect x="8" y="-17" width="12" height="9" rx="4" class="robot" transform="rotate(-30 8 -17)" opacity=".85"/>
+    </g>
+    <text x="430" y="368" class="c f11 tm">右拇指压牌面下缘左角、指尖在牌后；左手随意搭在下角</text>
+  </g>
+</g>
+
+<!-- ================= C. Hand model ================= -->
+<text x="40" y="2300" class="f22 b">C · 手部模型与握牌（圆润分节 + 指甲/指腹，参考骨架与特写）</text>
+<text x="40" y="2328" class="f13 tm">掌 + 4 指（每指 3 节、关节球 + 指甲）+ 拇指（2 节）；指节粗短圆润；牌夹在拇指与四指之间。</text>
+
+<g transform="translate(40,2354)">
+  <rect width="980" height="420" rx="16" class="panel"/>
+  <text x="20" y="32" class="f16 b">C1 · 结构（右手，掌心朝自己）</text>
+  <rect x="170" y="180" width="160" height="140" rx="34" class="robot"/>
+  <path d="M200 250 Q250 236 306 252" stroke="#8A5F49" stroke-width="1.6" fill="none" opacity=".7"/>
+  <path d="M204 276 Q252 264 300 276" stroke="#8A5F49" stroke-width="1.2" fill="none" opacity=".5"/>
+  <g>
+    <rect x="176" y="96" width="30" height="52" rx="13" class="robot"/><circle cx="191" cy="98" r="7" fill="#E2B494" stroke="#8A5F49"/><rect x="174" y="52" width="27" height="46" rx="12" class="robot"/><circle cx="187" cy="54" r="6" fill="#E2B494" stroke="#8A5F49"/><rect x="173" y="24" width="24" height="32" rx="11" class="robot"/><rect x="177" y="26" width="16" height="12" rx="5" class="nail"/>
+    <rect x="214" y="86" width="30" height="60" rx="13" class="robot"/><circle cx="229" cy="88" r="7" fill="#E2B494" stroke="#8A5F49"/><rect x="212" y="40" width="27" height="50" rx="12" class="robot"/><circle cx="225" cy="42" r="6" fill="#E2B494" stroke="#8A5F49"/><rect x="211" y="10" width="24" height="34" rx="11" class="robot"/><rect x="215" y="12" width="16" height="13" rx="5" class="nail"/>
+    <rect x="252" y="90" width="30" height="56" rx="13" class="robot"/><circle cx="267" cy="92" r="7" fill="#E2B494" stroke="#8A5F49"/><rect x="250" y="46" width="27" height="48" rx="12" class="robot"/><circle cx="263" cy="48" r="6" fill="#E2B494" stroke="#8A5F49"/><rect x="249" y="16" width="24" height="34" rx="11" class="robot"/><rect x="253" y="18" width="16" height="13" rx="5" class="nail"/>
+    <rect x="290" y="100" width="30" height="50" rx="13" class="robot"/><circle cx="305" cy="102" r="7" fill="#E2B494" stroke="#8A5F49"/><rect x="288" y="60" width="27" height="44" rx="12" class="robot"/><circle cx="301" cy="62" r="6" fill="#E2B494" stroke="#8A5F49"/><rect x="287" y="32" width="24" height="32" rx="11" class="robot"/><rect x="291" y="34" width="16" height="12" rx="5" class="nail"/>
+  </g>
+  <g>
+    <rect x="106" y="220" width="62" height="28" rx="13" class="robot" transform="rotate(-26 106 220)"/>
+    <rect x="74" y="252" width="48" height="26" rx="12" class="robot" transform="rotate(-14 74 252)"/>
+    <rect x="70" y="262" width="20" height="13" rx="5" class="nail" transform="rotate(-14 70 262)"/>
+  </g>
+  <rect x="196" y="212" width="104" height="72" rx="6" class="card"/>
+  <text x="222" y="240" class="f14 b" fill="#151821">7</text>
+  <text x="272" y="270" class="e f12 b" fill="#C94F61">♥</text>
+  <rect x="176" y="236" width="58" height="20" rx="9" class="robot" transform="rotate(-10 176 236)"/>
+  <text x="120" y="330" class="f13 b">腕</text>
+  <text x="150" y="330" class="f12 t2">收进 hand.R 骨骼</text>
+  <text x="360" y="120" class="f13 b">四指 × 3 节</text>
+  <text x="360" y="148" class="f12 t2">关节球 + 指甲；握牌时 2/3 节内扣</text>
+  <text x="360" y="188" class="f13 b">拇指 × 2 节</text>
+  <text x="360" y="216" class="f12 t2">指腹压牌面下缘，带指甲</text>
+  <text x="360" y="256" class="f13 b">掌</text>
+  <text x="360" y="284" class="f12 t2">掌纹两道；牌贴掌心微窝</text>
+  <text x="360" y="324" class="f13 tc">牌槽：拇指(面) ↔ 四指(背)，厚 0.012m</text>
+  <text x="360" y="352" class="f12 t2">手型粗短：指长 ≈ 掌高 × 0.9；手长 ≈ 0.75 × 头高</text>
+</g>
+
+<g transform="translate(1040,2354)">
+  <rect width="800" height="420" rx="16" class="panel"/>
+  <text x="20" y="32" class="f16 b">C2 · 握持状态</text>
+  <g transform="translate(30,80)">
+    <rect width="170" height="150" rx="12" fill="#1E2330" stroke="#353C4D"/>
+    <text x="85" y="20" class="c f12 tm">FAN 双手扇</text>
+    <g transform="translate(85,116)">
+      <g transform="rotate(-16)"><rect x="-13" y="-40" width="26" height="40" rx="4" class="card"/></g>
+      <g transform="rotate(0)"><rect x="-14" y="-42" width="28" height="42" rx="4" class="card"/></g>
+      <g transform="rotate(16)"><rect x="-13" y="-40" width="26" height="40" rx="4" class="card"/></g>
+      <rect x="-38" y="6" width="30" height="16" rx="7" class="robot"/>
+      <rect x="-8" y="2" width="11" height="7" rx="3" class="robot" transform="rotate(-22 -8 2)"/>
+      <rect x="16" y="2" width="11" height="7" rx="3" class="robot" transform="rotate(22 16 2)"/>
+    </g>
+    <text x="85" y="140" class="c f11 tm">双拇指并排压面</text>
+  </g>
+  <g transform="translate(216,80)">
+    <rect width="170" height="150" rx="12" fill="#1E2330" stroke="#353C4D"/>
+    <text x="85" y="20" class="c f12 tm">SINGLE 单手扇</text>
+    <g transform="translate(85,114)">
+      <g transform="rotate(-22)"><rect x="-12" y="-38" width="24" height="38" rx="4" class="card"/></g>
+      <g transform="rotate(0)"><rect x="-13" y="-40" width="26" height="40" rx="4" class="card"/></g>
+      <g transform="rotate(22)"><rect x="-12" y="-38" width="24" height="38" rx="4" class="card"/></g>
+      <rect x="-24" y="2" width="42" height="11" rx="5" class="robot" transform="rotate(-4 -24 2)"/>
+      <rect x="20" y="4" width="8" height="11" rx="3" class="robot"/><rect x="24" y="14" width="8" height="11" rx="3" class="robot"/>
+    </g>
+    <text x="85" y="140" class="c f11 tm">虎口托底 · 拇指横压</text>
+  </g>
+  <g transform="translate(402,80)">
+    <rect width="170" height="150" rx="12" fill="#1E2330" stroke="#353C4D"/>
+    <text x="85" y="20" class="c f12 tm">PEEK 举牌</text>
+    <g transform="translate(85,88) rotate(-8)">
+      <rect x="-30" y="-46" width="52" height="74" rx="5" class="card"/>
+      <text x="-24" y="-22" class="f12 b" fill="#151821">7</text>
+      <rect x="-36" y="14" width="42" height="22" rx="9" class="robot"/>
+    </g>
+    <path d="M52 128 L80 108" class="arm" stroke-width="10"/>
+    <text x="85" y="140" class="c f11 tm">贴近面部 · 微内倾</text>
+  </g>
+  <g transform="translate(588,80)">
+    <rect width="170" height="150" rx="12" fill="#1E2330" stroke="#353C4D"/>
+    <text x="85" y="20" class="c f12 tm">RELEASE</text>
+    <g transform="translate(85,90)">
+      <rect x="-28" y="-40" width="50" height="70" rx="5" class="card" transform="rotate(8)"/>
+      <g transform="translate(0,24) rotate(-6)">
+        <rect x="-30" y="-10" width="52" height="24" rx="10" class="robot"/>
+        <rect x="-28" y="12" width="9" height="14" rx="3" class="robot"/><rect x="-17" y="13" width="9" height="15" rx="3" class="robot"/><rect x="-6" y="13" width="9" height="14" rx="3" class="robot"/><rect x="5" y="12" width="8" height="12" rx="3" class="robot"/>
+      </g>
+    </g>
+    <text x="85" y="140" class="c f11 tm">拇指滑开 · 手指张开</text>
+  </g>
+  <text x="20" y="272" class="f13 b">过渡曲线</text>
+  <text x="20" y="298" class="f12 t2">指关节缓动 0.12–0.18s 到 HOLD；放下顺序=掌根落桌 → 拇指沿面滑开 → 松指。</text>
+  <text x="20" y="326" class="f12 t2">牌不走物理；由手部挂点 + 固定偏移驱动。FP 牌挂相机偏移，手只包住牌的下缘两角。</text>
+  <text x="20" y="362" class="f12 ts">✔ HOLD 默认双手扇形；设置项可切"单手扇"（同一动画状态机，仅抓取挂点不同）</text>
+</g>
+
+<!-- C3 finger details -->
+<text x="40" y="2846" class="f22 b">C3 · 手指细节 / 姿态集（对应参考 Finger Closeups + Turntable）</text>
+<g transform="translate(40,2872)">
+  <rect width="1840" height="180" rx="16" class="panel"/>
+  <g transform="translate(24,24)">
+    <rect width="200" height="132" rx="12" fill="#1E2330" stroke="#353C4D"/>
+    <text x="100" y="20" class="c f12 tm">拇指指腹（指甲）</text>
+    <g transform="translate(100,76) rotate(-18)"><rect x="-34" y="-16" width="66" height="30" rx="14" class="robot"/><rect x="6" y="-12" width="22" height="18" rx="8" class="nail"/></g>
+  </g>
+  <g transform="translate(248,24)">
+    <rect width="200" height="132" rx="12" fill="#1E2330" stroke="#353C4D"/>
+    <text x="100" y="20" class="c f12 tm">手指指腹（指甲）</text>
+    <g transform="translate(100,78) rotate(-64)"><rect x="-44" y="-15" width="84" height="28" rx="13" class="robot"/><rect x="8" y="-11" width="20" height="17" rx="7" class="nail"/></g>
+  </g>
+  <g transform="translate(472,24)">
+    <rect width="200" height="132" rx="12" fill="#1E2330" stroke="#353C4D"/>
+    <text x="100" y="20" class="c f12 tm">半弯（GRASP）</text>
+    <g transform="translate(100,80)">
+      <rect x="-36" y="-10" width="46" height="26" rx="11" class="robot"/>
+      <rect x="4" y="-14" width="24" height="22" rx="10" class="robot" transform="rotate(28 4 -14)"/>
+      <rect x="20" y="2" width="20" height="18" rx="8" class="robot" transform="rotate(64 20 2)"/>
+    </g>
+  </g>
+  <g transform="translate(696,24)">
+    <rect width="200" height="132" rx="12" fill="#1E2330" stroke="#353C4D"/>
+    <text x="100" y="20" class="c f12 tm">握拳（PLACE 压牌）</text>
+    <g transform="translate(100,78)">
+      <rect x="-34" y="-16" width="52" height="38" rx="13" class="robot"/>
+      <rect x="-30" y="-26" width="14" height="14" rx="5" class="robot"/><rect x="-13" y="-28" width="14" height="15" rx="5" class="robot"/><rect x="4" y="-27" width="14" height="14" rx="5" class="robot"/>
+      <rect x="16" y="-8" width="20" height="24" rx="9" class="robot" transform="rotate(24 16 -8)"/>
+    </g>
+  </g>
+  <g transform="translate(940,24)">
+    <rect width="200" height="132" rx="12" fill="#1E2330" stroke="#353C4D"/>
+    <text x="100" y="20" class="c f12 tm">放松爪（IDLE）</text>
+    <g transform="translate(100,78) rotate(-6)">
+      <rect x="-32" y="-14" width="52" height="32" rx="13" class="robot"/>
+      <rect x="-30" y="-24" width="11" height="14" rx="5" class="robot"/><rect x="-16" y="-27" width="11" height="16" rx="5" class="robot"/><rect x="-1" y="-26" width="11" height="15" rx="5" class="robot"/><rect x="13" y="-23" width="10" height="13" rx="5" class="robot"/>
+    </g>
+  </g>
+  <g transform="translate(1180,24)">
+    <rect width="620" height="132" rx="12" fill="#10141C" stroke="#2A3140"/>
+    <text x="20" y="28" class="f13 b">姿态映射（转台 4 态 → 状态机）</text>
+    <text x="20" y="58" class="f12 t2">OPEN 张开 → REACH　|　RELAX 爪形 → IDLE / HOLD 托牌</text>
+    <text x="20" y="86" class="f12 t2">HALF 半弯 → GRASP 夹牌　|　FIST 握拳 → PLACE 压牌瞬间</text>
+    <text x="20" y="114" class="f12 t2">相邻姿态直接插值；指甲/指腹只在近景可见（LOD 可留）。</text>
+  </g>
+</g>
+
+<!-- ================= D. Rig & state machine ================= -->
+<text x="40" y="3130" class="f22 b">D · 骨骼 / 动作状态机</text>
+
+<g transform="translate(40,3156)">
+  <rect width="900" height="330" rx="16" class="panel"/>
+  <text x="20" y="32" class="f16 b">D1 · 右臂链（3P；小臂 ≈ 大臂长）</text>
+  <circle cx="110" cy="230" r="16" fill="#8294FF"/><text x="110" y="264" class="c f11 t2">肩</text>
+  <line x1="126" y1="230" x2="300" y2="152" class="arm" stroke-width="22"/>
+  <circle cx="308" cy="148" r="14" fill="#8294FF"/><text x="308" y="120" class="c f11 t2">肘</text>
+  <line x1="308" y1="148" x2="438" y2="196" class="arm" stroke-width="17"/>
+  <circle cx="446" cy="199" r="12" fill="#8294FF"/><text x="446" y="176" class="c f11 t2">腕</text>
+  <rect x="458" y="182" width="42" height="36" rx="10" class="robot"/>
+  <text x="478" y="244" class="c f11 t2">hand.R</text>
+  <text x="20" y="300" class="f12 t2">世界定义："前"=朝桌心；比例：上臂≈小臂，手长≈0.75×头高（参考 Arm Reference）。</text>
+  <text x="20" y="322" class="f12 t2">1P：肩在身体左右两侧，肘向外；大臂斜前下、小臂斜前上；PEEK 只加小臂俯角。</text>
+</g>
+
+<g transform="translate(980,3156)">
+  <rect width="900" height="330" rx="16" class="panel"/>
+  <text x="20" y="32" class="f16 b">D2 · 动作状态机</text>
+  <g font-size="12">
+    <rect x="20" y="80" width="110" height="46" rx="10" class="tag"/><text x="75" y="103" class="c ta">IDLE</text>
+    <rect x="170" y="80" width="110" height="46" rx="10" class="tag"/><text x="225" y="103" class="c ta">REACH</text>
+    <rect x="320" y="80" width="110" height="46" rx="10" class="tag"/><text x="375" y="103" class="c ta">GRASP</text>
+    <rect x="470" y="80" width="110" height="46" rx="10" class="tag"/><text x="525" y="103" class="c ta">LIFT</text>
+    <rect x="620" y="80" width="110" height="46" rx="10" class="tag"/><text x="675" y="103" class="c ta">PEEK</text>
+    <rect x="620" y="190" width="110" height="46" rx="10" class="tag"/><text x="675" y="213" class="c ta">PLACE</text>
+    <rect x="470" y="190" width="110" height="46" rx="10" class="tag"/><text x="525" y="213" class="c ta">RELEASE</text>
+  </g>
+  <g class="arrow">
+    <path d="M130 103 L170 103"/><path d="M280 103 L320 103"/><path d="M430 103 L470 103"/><path d="M580 103 L620 103"/>
+    <path d="M675 126 L675 190"/><path d="M620 213 L580 213"/><path d="M470 213 L390 213 L390 160 L330 160 L330 126"/>
+  </g>
+  <text x="20" y="292" class="f12 t2">触发：抽牌→REACH/GRASP/LIFT（单手）；看牌→PEEK（单手）；替换/弃牌→PLACE/RELEASE。</text>
+  <text x="20" y="314" class="f12 t2">HOLD 扇形=双手（可切单手）；IDLE=放松爪形搭桌沿；无动作 0.6s 回 IDLE。</text>
+</g>
+
+<!-- ================= E. Notes ================= -->
+<text x="40" y="3560" class="f22 b">E · 实现边界与验证</text>
+<text x="40" y="3588" class="f12 t2">1. 3P：RobotAvatar 复用 upper_arm.R / lower_arm.R / hand.R；新增圆润分段手（掌 + 3 节手指带指甲 + 2 节拇指），挂 hand.R。</text>
+<text x="40" y="3610" class="f12 t2">2. 1P：viewer 身体仍隐藏；相机挂"视口手臂"（复用同一手模型）：只露手 + 短小臂，肩在左右两侧，大臂斜前下、小臂斜前上。</text>
+<text x="40" y="3632" class="f12 t2">3. 握法：HOLD 默认双手扇形（可切单手扇）；LIFT/PEEK 单手；拇指压牌面下缘、四指托背；3P 牌挂 hand.R，FP 牌挂相机偏移。</text>
+<text x="40" y="3654" class="f12 t2">4. 同步：优先从快照（pending / peek / discard）与既有表现层事件推导；如需精确时刻再补表现层 RPC，不改规则/快照结构。</text>
+<text x="40" y="3676" class="f12 t2">5. 动效：指关节缓动 0.12–0.18s；落桌顺序=掌根→拇指滑开→松指；无动作 0.6s 回 IDLE 爪形手。</text>
+</svg>

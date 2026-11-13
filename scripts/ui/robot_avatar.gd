@@ -64,6 +64,11 @@ var _crown_on := false
 var _crown_t := 0.0
 var _arm_up := false
 var _arm_p := 0.0
+var _machine := HandPoseMachine.new()   # 手部动作状态机（draw/peek/place 链）
+var _action_w := 0.0                    # 动作姿态权重 0=idle 1=动作
+var _curl := 0.38                       # 当前手指弯曲（平滑值）
+var _thumb := 0.38
+var _seat_yaw := 0.0                    # 座位朝向（局部 +Z 的世界 yaw，弧度）
 
 # 光环（离线/出局头顶 😇 式金环）：大小/位置在“状态面板（♥$卡）之下、头上一点”
 const HALO_Y_MODEL := 2.32     # 头顶(2.2) 上一点，低于头顶状态面板
@@ -76,6 +81,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_update_arm(delta)
+	_update_hand_action(delta)
 	_update_nose()
 	if _talking:
 		_talk_t += delta
@@ -321,7 +327,7 @@ func _update_arm(delta: float) -> void:
 	_apply_arm_pose()
 
 
-## 右手姿势：idle（竖直下垂）↔ 抬起（上臂朝前 + 肘部弯折）。
+## 右手姿势：idle（竖直下垂）↔ 动作姿态（HandPose 状态机 / 旧 item 抬臂）。
 func _apply_arm_pose() -> void:
 	var up_i := _skeleton.find_bone("upper_arm.R")
 	var lo_i := _skeleton.find_bone("lower_arm.R")
@@ -337,21 +343,62 @@ func _apply_arm_pose() -> void:
 	var up_idle := Transform3D(Basis(Vector3(0, 0, 1), deg_to_rad(ARM_DOWN_DEG)) * up_rest.basis, up_rest.origin)
 	var lo_idle := up_idle * lo_local
 	var hand_idle := lo_idle * hand_local
-	# 抬起：上臂朝下前方；小臂再折向前，手腕放平到桌面高度。
-	var up_raised := Transform3D(_aim_basis(up_rest.basis, ARM_UP_UPPER_DIR), up_rest.origin)
+	# 动作方向：旧 item 抬臂 or 状态机姿态（按座位 yaw 旋到世界）。
+	var use_item := _arm_up
+	var st := "item" if use_item else _machine.state()
+	var def: Dictionary = HandPose.def_for(st)
+	var yaw := Basis(Vector3.UP, _seat_yaw)
+	var up_dir: Vector3 = (yaw * (Vector3(ARM_UP_UPPER_DIR) if use_item else (def.get("upper") as Vector3))).normalized()
+	var fore_dir: Vector3 = (yaw * (Vector3(ARM_UP_FORE_DIR) if use_item else (def.get("fore") as Vector3))).normalized()
+	var up_raised := Transform3D(_aim_basis(up_rest.basis, up_dir), up_rest.origin)
 	var lo_inherited := up_raised * lo_local
-	var lo_raised := Transform3D(_aim_basis(lo_inherited.basis, ARM_UP_FORE_DIR), lo_inherited.origin)
+	var lo_raised := Transform3D(_aim_basis(lo_inherited.basis, fore_dir), lo_inherited.origin)
 	var hand_inherited := lo_raised * hand_local
-	# 手背朝上、手指朝前，平放在桌面上（模型空间 +Z 为前、-Y 为下）。
-	var hand_basis := Basis(Vector3(1, 0, 0), Vector3(0, 0, 1), Vector3(0, -1, 0))
+	var hdeg: Vector3 = Vector3(-90, 0, 0) if use_item else (def.get("hand_deg") as Vector3)
+	var hand_basis := Basis(Vector3.UP, _seat_yaw) \
+		* Basis.from_euler(Vector3(deg_to_rad(hdeg.x), deg_to_rad(hdeg.y), deg_to_rad(hdeg.z))) \
+		* Basis(Vector3(1, 0, 0), Vector3(0, 0, 1), Vector3(0, -1, 0))
 	var hand_raised := Transform3D(hand_basis, hand_inherited.origin)
-	var up_t := _blend_xform(up_idle, up_raised, _arm_p)
-	var lo_t := _blend_xform(lo_idle, lo_raised, _arm_p)
-	var hand_t := _blend_xform(hand_idle, hand_raised, _arm_p)
+	var w: float = maxf(_arm_p, _action_w)
+	var up_t := _blend_xform(up_idle, up_raised, w)
+	var lo_t := _blend_xform(lo_idle, lo_raised, w)
+	var hand_t := _blend_xform(hand_idle, hand_raised, w)
 	_skeleton.set_bone_global_pose_override(up_i, up_t, 1.0, true)
 	_skeleton.set_bone_global_pose_override(lo_i, lo_t, 1.0, true)
 	_skeleton.set_bone_global_pose_override(hand_i, hand_t, 1.0, true)
 
+## ===== 手部动作状态机（draw / peek / place）=====
+## action: "draw" | "peek" | "place" | "idle"
+func set_hand_action(action: String) -> void:
+	_build()
+	_machine.request(action)
+
+func hand_busy() -> bool:
+	return _machine.busy() or _action_w > 0.01
+
+## 座位朝向：局部 +Z 的世界 yaw（弧度）。由 Table3dView 按座位节点 basis 设置。
+func set_seat_yaw(y: float) -> void:
+	_seat_yaw = y
+
+## 手部牌挂点的世界变换（3P 把牌挂到手上时用）。
+func hand_card_transform() -> Transform3D:
+	if _hand != null and is_instance_valid(_hand) and (_hand as AvatarHand).card_anchor != null:
+		return (_hand as AvatarHand).card_anchor.global_transform
+	return global_transform
+
+func _update_hand_action(delta: float) -> void:
+	var st := _machine.update(delta)
+	if _arm_up and not _machine.busy():
+		st = "item"
+	var def: Dictionary = HandPose.def_for(st)
+	var target_w := 0.0 if st == "idle" else 1.0
+	_action_w = move_toward(_action_w, target_w, delta * 4.5)
+	_curl = lerpf(_curl, float(def.get("curl", 0.38)), minf(1.0, delta * 10.0))
+	_thumb = lerpf(_thumb, float(def.get("thumb", 0.38)), minf(1.0, delta * 10.0))
+	if _hand != null and is_instance_valid(_hand):
+		(_hand as AvatarHand).set_curl(_curl)
+		(_hand as AvatarHand).set_thumb(_thumb)
+	_apply_arm_pose()
 
 ## 把骨骼的"长度轴"（本地 Y）从当前朝向转到目标方向，保留 roll。
 func _aim_basis(rest_basis: Basis, dir: Vector3) -> Basis:

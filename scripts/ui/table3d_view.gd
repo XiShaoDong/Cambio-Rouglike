@@ -62,6 +62,9 @@ var _restart_button: Node3D = null  # 房主重开按钮（牌桌右后角，准
 var _item_target_ring: MeshInstance3D = null  # 道具卡选目标时的金色目标环
 var _card_blocks := {}  # {seat: {slot: CardBlock}}
 var _viewer := 0
+var _viewmodel: ViewmodelHands = null   # 本机第一人称视口手臂（hold/peek 时出现）
+var _prev_pending_actor := -2           # 上一帧持有大牌的行动者（-2=未初始化）
+var _hand_hold_actor := -1              # 3P 大牌跟手的目标座位（-1=不跟手）
 var crown_ready := true   # 结算冠军音结束前先不显示皇冠
 var _sel_active := false           # 当前是否有"选择"上下文（决定 hover 边框红/绿/白）
 var _hover_state := ""             # UIStyle hover 状态（slap/action/valid/invalid/warning/neutral）
@@ -162,6 +165,10 @@ func _bind() -> void:
 		# 大牌厚度侧壁：侧面（2/4 号位）也能看到"那里有张牌"
 		if _pending_block.has_method("set_thickness"):
 			_pending_block.set_thickness(PENDING_THICKNESS)
+	if camera != null and camera.camera_node() != null and _viewmodel == null:
+		_viewmodel = ViewmodelHands.new()
+		_viewmodel.name = "ViewmodelHands"
+		camera.camera_node().add_child(_viewmodel)
 	var bell := get_node_or_null("Center/KongBell")
 	if bell != null:		# 旧占位（Base/Dome/Knob）隐藏，改挂 call-bell.glb 模型 + 金属着色器。
 		for old_name in ["Base", "Dome", "Knob"]:
@@ -424,6 +431,7 @@ func render(state: Dictionary, actionable := Callable(), ability_pending := fals
 	_pending_block.set_pick_enabled(not _ability_discard_active and not pending.is_empty())
 	if not pending.is_empty():
 		_pending_block.setup({"card": pending} if pending.has("rank") else {})
+	_update_hand_choreo(state, pending)
 	# HUD 放在 viewer 座位内侧、朝向 viewer
 	var v_angle := Table3dLayout.seat_angle(viewer)
 	var v_dir := Vector3(sin(deg_to_rad(v_angle)), 0.0, cos(deg_to_rad(v_angle)))
@@ -741,6 +749,7 @@ func _apply_avatar(seat_node: Node3D, p: Dictionary, viewer: int, state: Diction
 		robot.set_crown(crown_ready and prev_winners.has(seat))
 		# 离线/出局：头顶光环（😇 式金环），table3d 不再向其喂注视目标（视线冻结在正前）
 		robot.set_halo(ghost)
+		robot.set_seat_yaw(_seat_yaw_of(seat_node))
 		_avatar_meta[seat] = {"ghost": ghost}
 	# 头顶状态面板与回合标识随机器人高度定位（占位 Head/Body 已在 _attach_robot 隐藏）。
 	var sprite := avatar.get_node_or_null("StatPanel")
@@ -821,6 +830,7 @@ func update_avatars(cam: Camera3D, remote_looks := {}, remote_zoom := {}, local_
 			robot.set_talking(false)
 			# 无远程数据时：只有 viewer 自己（若可见）用本机抬臂，其他席保持放下。
 			robot.set_arm_up(local_arm if seat == _viewer else false)
+	_follow_held_card()
 
 ## 本机放大状态联动（所有可见机器人眼睛用小眼）；主路径由 update_avatars 逐席下发。
 func set_eye_zoom(on: bool) -> void:
@@ -1904,3 +1914,82 @@ func _anim_slap_gift(data: Dictionary) -> void:
 	_spawn_fly(from_x, to_x, card, face_up, face_up, func():
 		_unmark_anim_slot(actor, own_slot)
 		_unmark_anim_slot(target, target_slot))
+
+## ===== 手部编排（抽牌/看牌/放下 → Robot 动作 + 本机视口手臂）=====
+
+func _robot_at(seat: int):
+	var node = _seat_node_by_id.get(seat)
+	if node == null or not is_instance_valid(node):
+		return null
+	var avatar = (node as Node3D).get_node_or_null("Avatar")
+	if avatar == null or not is_instance_valid(avatar):
+		return null
+	var robot = avatar.get_node_or_null("RobotAvatar")
+	if robot == null or not is_instance_valid(robot):
+		return null
+	return robot
+
+func _seat_yaw_of(seat_node) -> float:
+	if seat_node == null or not is_instance_valid(seat_node) or not (seat_node is Node3D):
+		return 0.0
+	var b: Basis = (seat_node as Node3D).global_transform.basis
+	return atan2(b.z.x, b.z.z)
+
+## 由 render 每次快照调用：pending 出现/消失驱动动作链；本机持牌切视口手臂。
+func _update_hand_choreo(state: Dictionary, pending: Dictionary) -> void:
+	var actor := int(state.get("current_player", -1))
+	var has_pending := not pending.is_empty()
+	if has_pending:
+		if actor >= 0 and _prev_pending_actor != actor and actor != _viewer:
+			var r = _robot_at(actor)
+			if r != null:
+				r.set_hand_action("draw")
+		_prev_pending_actor = actor
+		_hand_hold_actor = actor if actor != _viewer else -1
+	elif _prev_pending_actor >= 0:
+		if _prev_pending_actor != _viewer:
+			var r2 = _robot_at(_prev_pending_actor)
+			if r2 != null:
+				r2.set_hand_action("place")
+		_prev_pending_actor = -1
+		_hand_hold_actor = -1
+	if _viewmodel == null or not is_instance_valid(_viewmodel):
+		return
+	var own := has_pending and actor == _viewer and not _ability_discard_active and not _pending_hold
+	if own:
+		_viewmodel.set_state("hold")
+		_viewmodel.set_card(pending)
+		if _pending_block != null and is_instance_valid(_pending_block):
+			_pending_block.visible = false
+	elif _viewmodel.state() == "hold":
+		_viewmodel.set_state("idle")
+
+## 其他玩家看牌（表现层事件）：该席 Robot 单手举牌 1.5s。
+func play_peer_peek(seat: int) -> void:
+	if seat == _viewer:
+		return
+	var r = _robot_at(seat)
+	if r != null:
+		r.set_hand_action("peek")
+
+## 本机看牌：视口手臂单手举牌（牌面来自私有 reveal，不外泄）。
+func play_own_peek(card: Dictionary) -> void:
+	if _viewmodel == null or not is_instance_valid(_viewmodel):
+		return
+	_viewmodel.set_card(card)
+	_viewmodel.set_state("peek")
+
+## 3P 持牌：大牌位置跟随该席右手挂点（只改位置，朝向仍走 update_facing）。
+func _follow_held_card() -> void:
+	if _hand_hold_actor < 0 or _pending_block == null or not is_instance_valid(_pending_block):
+		return
+	if not _pending_block.visible or _pending_hold or _ability_discard_active:
+		return
+	var r = _robot_at(_hand_hold_actor)
+	if r == null:
+		return
+	var anchor: Transform3D = r.hand_card_transform()
+	if anchor == Transform3D.IDENTITY:
+		return
+	var target: Vector3 = anchor.origin + anchor.basis.y * 0.11
+	_pending_block.global_position = _pending_block.global_position.lerp(target, 0.35)

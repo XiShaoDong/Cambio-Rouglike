@@ -2761,6 +2761,8 @@ func _show_private_reveal(title: String, revealed_cards: Array, target: Dictiona
 			color = SLAP_CORRECT_GLOW if bool(target.get("correct", false)) else SLAP_WRONG_GLOW
 		else:
 			color = PEEK_GLOW_COLOR
+		if seat == int(latest_state.get("viewer_id", -1)) and not target.has("correct") and not revealed_cards.is_empty():
+			table3d.play_own_peek(revealed_cards[0])
 		for card in revealed_cards:
 			if hold:
 				table3d.reveal_slot_held(seat, slot, card, color)
@@ -2807,6 +2809,7 @@ func _on_item_card_used(data: Dictionary) -> void:
 
 func _on_peek_highlight(data: Dictionary) -> void:
 	if _table3d_active and table3d != null and is_instance_valid(table3d):
+		table3d.play_peer_peek(int(data.get("player_id", 0)))
 		# 3D：翻到"黑底闭眼"占位面 + 蓝光（比单纯蓝光更明显），到时翻回；Q 的两张 hold 到决策。
 		var hold := bool(data.get("hold", false))
 		if hold:
