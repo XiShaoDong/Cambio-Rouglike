@@ -146,6 +146,14 @@
 - **性能基准**：`tests/bench_server.tscn`（4 人、5000×4 快照）：单次快照约 41 µs、4 人广播约 164 µs、约 2.7 KB/人 JSON、占 60fps 帧预算约 0.99%。事件驱动下 10 次操作/秒约 0.16% 单核；当前服务器性能 A，客户端/教程重构的服务器收益约 0。
 - **测试**：`tools/run_all_tests.sh --quick` **57/57**（已移除 `deck_back` 用例）。
 
+### 2.13 2026-11-12 Avatar 手部 / 持牌动作（分支 avtart-hand-dpseek，按最终 SVG）
+
+- **手部模型**：分段圆润手（掌 + 4 指×3 节带指甲 + 拇指 2 节）；`set_curl/set_thumb/snap`、`card_anchor`；拇指朝掌面收拢压牌。
+- **姿态/状态机**：`hand_pose.gd` + `hand_pose_machine.gd`（draw/peek/place 链，纯逻辑）。
+- **3P**：`robot_avatar.gd` 真 FK（肩→肘→腕按骨长累加，修复手停 T-pose/插身体）；手模型按骨骼 scale 反向补偿；`table3d_view._follow_held_card` 用 `hand_world_transform()` 让大牌跟手（朝向仍走 update_facing）；`_update_hand_choreo` 由 pending 驱动，`play_peer_peek` 接 peek 事件。
+- **1P**：`viewmodel_hands.gd` 挂相机（只露手+短小臂）；底边中点轴心扇形（1..5 张）；HOLD 双手压牌下缘、PEEK 单手举牌 1.5s；本机持牌时世界大牌隐藏。
+- **测试**：`verify_hand_pose` 29/29、robot 87/87、item_hand 43/43、table3d 77/77、interaction 101/101、exchange 95/95。详见 `UI开发.md` §12。
+
 ## 3. 架构不变量（禁止无理由重构）
 
 1. `GameState` 保存完整 `deck`/`discard_pile`/`cards`/各玩家手牌；客户端不保存权威牌面。
