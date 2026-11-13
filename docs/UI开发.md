@@ -507,4 +507,7 @@ $GODOT --headless --path . res://tests/verify_hint.tscn
 - **1P 视口手臂**：`viewmodel_hands.gd` 重写——牌以**底边中点公共轴心**展开（1..5 张，默认单张 pending）；HOLD 双手在牌下缘左右两侧、拇指压面；PEEK 右手单手握牌举到视线下方，左手垂下；只露手 + 短小臂。
 - **3P 牌跟手**：`table3d_view._follow_held_card()` 每帧把大牌位置 lerp 到该席 `hand_card_transform()` 挂点上方（朝向仍走 `update_facing`）；`_hand_hold_actor` 由 pending 出现/消失维护（本机不跟手，走视口手臂）。
 - **与 §11 的差异**：3P 牌真正跟随手部挂点；拇指压面方向修正；1P 扇形轴心正确；其余（姿态/状态机/测试）同源。
-- **验证**：`verify_hand_pose` 23/23、`verify_table3d_exchange` 95/95、`table3d` 77/77、`interaction` 101/101、`robot_avatar` 65/65；`--quick` 57/57。
+- **修正（2026-11-12 追加）**：
+  - **3P 手臂插身体**：旧实现只转骨骼方向、不推进子骨骼 origin，手停在 T-pose 原位。改为真正 FK（肩→肘→腕按骨长累加）；手模型按骨骼 scale 反向补偿；大牌跟手改用 `hand_world_transform()`（手骨姿态去缩放），不再用继承 scale 的 card_anchor 全局位置。
+  - **1P 没握住牌**：牌底边改到手掌同高、手在牌面前（拇指压面、指尖在牌后视觉），双手分居牌下缘左右不重叠。
+- **验证**：`verify_hand_pose` 29/29、`table3d` 77/77、`interaction` 101/101、`exchange` 95/95、`robot_avatar` 87/87、`item_hand` 43/43。

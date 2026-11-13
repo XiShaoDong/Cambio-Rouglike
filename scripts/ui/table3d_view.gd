@@ -1988,7 +1988,7 @@ func _follow_held_card() -> void:
 	var r = _robot_at(_hand_hold_actor)
 	if r == null:
 		return
-	var anchor: Transform3D = r.hand_card_transform()
+	var anchor: Transform3D = r.hand_world_transform()
 	if anchor == Transform3D.IDENTITY:
 		return
 	var target: Vector3 = anchor.origin + anchor.basis.y * 0.11

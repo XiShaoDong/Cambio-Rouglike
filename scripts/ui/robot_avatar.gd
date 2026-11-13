@@ -165,6 +165,8 @@ func _build_hand() -> void:
 		return
 	if _skeleton.find_bone("hand.R") < 0:
 		return
+	var hand_idx := _skeleton.find_bone("hand.R")
+	var bone_s := maxf(0.0001, _skeleton.get_bone_global_rest(hand_idx).basis.get_scale().x)
 	var attach := BoneAttachment3D.new()
 	attach.name = "HandR"
 	_skeleton.add_child(attach)
@@ -172,6 +174,7 @@ func _build_hand() -> void:
 	_hand = AvatarHand.new()
 	_hand.name = "RightHand"
 	attach.add_child(_hand)
+	(_hand as Node3D).scale = Vector3.ONE / bone_s
 	_hand.set_material(_body_mat)
 
 
@@ -327,7 +330,8 @@ func _update_arm(delta: float) -> void:
 	_apply_arm_pose()
 
 
-## 右手姿势：idle（竖直下垂）↔ 动作姿态（HandPose 状态机 / 旧 item 抬臂）。
+## 右手姿势：idle（自然下垂）↔ 动作姿态。真正的 FK：肩→肘→腕按方向累加骨长，
+## 避免只转骨骼方向、手却停在 T-pose 原位（旧实现的"手插进身体"根因）。
 func _apply_arm_pose() -> void:
 	var up_i := _skeleton.find_bone("upper_arm.R")
 	var lo_i := _skeleton.find_bone("lower_arm.R")
@@ -337,28 +341,44 @@ func _apply_arm_pose() -> void:
 	var up_rest := _skeleton.get_bone_global_rest(up_i)
 	var lo_rest := _skeleton.get_bone_global_rest(lo_i)
 	var hand_rest := _skeleton.get_bone_global_rest(hand_i)
+	var up_len := (lo_rest.origin - up_rest.origin).length()
+	var fore_len := (hand_rest.origin - lo_rest.origin).length()
 	var lo_local := up_rest.affine_inverse() * lo_rest
 	var hand_local := lo_rest.affine_inverse() * hand_rest
-	# idle：上臂绕 Z 放下 82°；小臂/手自然继承。
-	var up_idle := Transform3D(Basis(Vector3(0, 0, 1), deg_to_rad(ARM_DOWN_DEG)) * up_rest.basis, up_rest.origin)
-	var lo_idle := up_idle * lo_local
-	var hand_idle := lo_idle * hand_local
-	# 动作方向：旧 item 抬臂 or 状态机姿态（按座位 yaw 旋到世界）。
+
+	# idle：上臂绕 Z 放下；小臂/手自然继承，并按骨长摆到对应位置。
+	var up_idle_b := Basis(Vector3(0, 0, 1), deg_to_rad(ARM_DOWN_DEG)) * up_rest.basis
+	var lo_idle_b := up_idle_b * lo_local.basis
+	var hand_idle_b := lo_idle_b * hand_local.basis
+	var up_idle_dir := up_idle_b.y.normalized()
+	var fore_idle_dir := lo_idle_b.y.normalized()
+	var shoulder := up_rest.origin
+	var idle_elbow := shoulder + up_idle_dir * up_len
+	var idle_wrist := idle_elbow + fore_idle_dir * fore_len
+	var up_idle := Transform3D(up_idle_b, shoulder)
+	var lo_idle := Transform3D(lo_idle_b, idle_elbow)
+	var hand_idle := Transform3D(hand_idle_b, idle_wrist)
+
+	# 动作：方向来自旧 item 抬臂 or HandPose（按座位 yaw 旋到世界）。
 	var use_item := _arm_up
 	var st := "item" if use_item else _machine.state()
 	var def: Dictionary = HandPose.def_for(st)
 	var yaw := Basis(Vector3.UP, _seat_yaw)
 	var up_dir: Vector3 = (yaw * (Vector3(ARM_UP_UPPER_DIR) if use_item else (def.get("upper") as Vector3))).normalized()
 	var fore_dir: Vector3 = (yaw * (Vector3(ARM_UP_FORE_DIR) if use_item else (def.get("fore") as Vector3))).normalized()
-	var up_raised := Transform3D(_aim_basis(up_rest.basis, up_dir), up_rest.origin)
-	var lo_inherited := up_raised * lo_local
-	var lo_raised := Transform3D(_aim_basis(lo_inherited.basis, fore_dir), lo_inherited.origin)
-	var hand_inherited := lo_raised * hand_local
+	var up_b := _aim_basis(up_rest.basis, up_dir)
+	var lo_inherited_b := up_b * lo_local.basis
+	var lo_b := _aim_basis(lo_inherited_b, fore_dir)
+	var elbow := shoulder + up_dir * up_len
+	var wrist := elbow + fore_dir * fore_len
 	var hdeg: Vector3 = Vector3(-90, 0, 0) if use_item else (def.get("hand_deg") as Vector3)
 	var hand_basis := Basis(Vector3.UP, _seat_yaw) \
 		* Basis.from_euler(Vector3(deg_to_rad(hdeg.x), deg_to_rad(hdeg.y), deg_to_rad(hdeg.z))) \
 		* Basis(Vector3(1, 0, 0), Vector3(0, 0, 1), Vector3(0, -1, 0))
-	var hand_raised := Transform3D(hand_basis, hand_inherited.origin)
+	var up_raised := Transform3D(up_b, shoulder)
+	var lo_raised := Transform3D(lo_b, elbow)
+	var hand_raised := Transform3D(hand_basis, wrist)
+
 	var w: float = maxf(_arm_p, _action_w)
 	var up_t := _blend_xform(up_idle, up_raised, w)
 	var lo_t := _blend_xform(lo_idle, lo_raised, w)
@@ -385,6 +405,16 @@ func hand_card_transform() -> Transform3D:
 	if _hand != null and is_instance_valid(_hand) and (_hand as AvatarHand).card_anchor != null:
 		return (_hand as AvatarHand).card_anchor.global_transform
 	return global_transform
+
+## 手骨姿态（去缩放）：3P 大牌跟手用它，避免继承骨骼 scale 把牌推远。
+func hand_world_transform() -> Transform3D:
+	if _skeleton == null:
+		return global_transform
+	var i := _skeleton.find_bone("hand.R")
+	if i < 0:
+		return global_transform
+	var pose := _skeleton.get_bone_global_pose(i)
+	return Transform3D(pose.basis.orthonormalized(), pose.origin)
 
 func _update_hand_action(delta: float) -> void:
 	var st := _machine.update(delta)

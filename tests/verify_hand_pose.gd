@@ -73,6 +73,11 @@ func _test_robot() -> void:
 	var up_i: int = robot._skeleton.find_bone("upper_arm.R")
 	var pose: Transform3D = robot._skeleton.get_bone_global_pose(up_i)
 	_check("大臂离开 idle 垂下方向", pose.basis.y.dot(Vector3.DOWN) < 0.9)
+	# 3P FK 回归：手必须在身体前方（朝桌心 +Z），不能停 T-pose（侧向）或插进身体。
+	var hp: Vector3 = robot.hand_world_transform().origin - robot.global_transform.origin
+	_check("3P 手在身体前方", hp.z > 0.35)
+	_check("3P 手不在侧向 T-pose", absf(hp.x) < 0.6)
+	_check("3P 手在胸口高度", hp.y > 1.0 and hp.y < 2.4)
 	robot.set_hand_action("place")
 	for i in 90:
 		robot._process(1.0 / 60.0)
@@ -93,6 +98,10 @@ func _test_viewmodel() -> void:
 		vm._process(1.0 / 60.0)
 	_check("hold 可见", vm.visible)
 	_check("hold 显示牌", vm._card_holder.visible)
+	var card_bottom: float = vm._card_holder.position.y - 0.28
+	_check("HOLD 手在牌下缘（握住牌）", absf(vm._right.position.y - card_bottom) < 0.07)
+	_check("HOLD 手在牌前面（拇指压面）", vm._right.position.z > vm._card_holder.position.z)
+	_check("双手左右分开不重叠", absf(vm._right.position.x - vm._left.position.x) > 0.15)
 	var hold_y: float = vm._card_holder.position.y
 	vm.set_state("peek")
 	for i in 30:
