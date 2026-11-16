@@ -1961,8 +1961,15 @@ func _update_hand_choreo(state: Dictionary, pending: Dictionary) -> void:
 	if own:
 		_viewmodel.set_state("hold")
 		_viewmodel.set_card(pending)
+		if _pending_block != null and is_instance_valid(_pending_block):
+			if not ViewmodelHands.SHOW_CARD:
+				_pending_block.visible = false
+			else:
+				_pending_block.scale = Vector3.ONE * ViewmodelHands.CARD_SCALE
 	elif _viewmodel.state() == "hold":
 		_viewmodel.set_state("idle")
+		if _pending_block != null and is_instance_valid(_pending_block):
+			_pending_block.scale = Vector3.ONE
 
 ## 其他玩家看牌（表现层事件）：该席 Robot 单手举牌 1.5s。
 func play_peer_peek(seat: int) -> void:
@@ -1988,10 +1995,17 @@ func _follow_held_card() -> void:
 	if not _pending_block.visible or _pending_hold or _ability_discard_active:
 		return
 	if _own_hold and camera != null and camera.camera_node() != null:
+		if not ViewmodelHands.SHOW_CARD:
+			# 调试期先藏牌，只看手部。
+			_pending_block.visible = false
+			return
+		_pending_block.scale = Vector3.ONE * ViewmodelHands.CARD_SCALE
 		var peek := _viewmodel != null and _viewmodel.state() == "peek"
-		var off := Vector3(0.0, -0.015, -0.32) if peek else Vector3(0.0, -0.03, -0.38)
+		var off := Vector3(0.0, -0.04, -0.46) if peek else Vector3(0.0, -0.055, -0.50)
 		_pending_block.global_transform = camera.camera_node().global_transform * Transform3D(Basis(), off)
 		return
+	if _pending_block.scale != Vector3.ONE:
+		_pending_block.scale = Vector3.ONE
 	if _hand_hold_actor < 0:
 		return
 	var r = _robot_at(_hand_hold_actor)

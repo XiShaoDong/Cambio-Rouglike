@@ -352,10 +352,11 @@ func _test_draw_fly() -> void:
 	_check("抽牌期间大牌隐藏", view._pending_hold and not view._pending_block.visible)
 	_check("抽牌飞牌从抽牌堆侧起飞", view._flyers[0].global_position.x < view.center_xform("pending").origin.x)
 	await _wait_flyers(view)
-	_check("抽牌落地 → 大牌显示、锁解除", not view._pending_hold and view._pending_block.visible)
-	# 本机持牌：直接复用原来的大牌（摆到相机前），单手在牌旁。
-	_check("抽牌落地 → 本机单手接牌（原大牌仍显示）", view._viewmodel != null \
+	_check("抽牌落地 → 锁解除", not view._pending_hold)
+	# 本机单手接牌：原大牌复用；调试期 SHOW_CARD=false 时先隐藏牌只看手。
+	_check("抽牌落地 → 本机单手接牌", view._viewmodel != null \
 		and view._viewmodel.state() == "hold" and view._viewmodel.visible and view._own_hold)
+	_check("抽牌落地 → 大牌可见性与 SHOW_CARD 一致", view._pending_block.visible == ViewmodelHands.SHOW_CARD)
 
 	# 取弃牌顶：弃牌堆顶变化 → 从弃牌堆起飞
 	view.render(_base_state())

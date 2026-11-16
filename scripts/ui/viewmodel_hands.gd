@@ -13,6 +13,9 @@ const HOLD_CURL := 0.62
 const HOLD_THUMB := 0.55                          # 拇指内扣但留缝
 const STATE_SPEED := 6.0
 const PEEK_DUR := 1.5
+## 调试开关：false = 本机持牌时先不显示原大牌（只看手）；true = 显示缩小后的牌。
+const SHOW_CARD := false
+const CARD_SCALE := 0.62
 
 var _right: Node3D
 var _hand: AvatarHand
