@@ -66,7 +66,16 @@ func _build_rig() -> bool:
 		palm_n = -palm_n
 	var x_dir := y_dir.cross(palm_n).normalized()
 	var fix := Basis(x_dir, y_dir, palm_n).transposed()
-	_rig.transform = Transform3D(fix, -ph)
+	_rig.transform = Transform3D(fix, Vector3.ZERO)  # 只做朝向校正（骨骼坐标是 100x 空间，不能拿骨头原点当平移）
+	# 导入层级自带 0.01 缩放：按网格实际尺寸归一化到手长约 0.19m，并把掌心中心移到原点。
+	var mi := _find_mesh(_rig)
+	if mi != null:
+		var scale_world: float = mi.global_transform.basis.get_scale().y
+		var len_world: float = mi.get_aabb().size.y * maxf(scale_world, 0.0001)
+		var s2: float = 0.19 / maxf(len_world, 0.0001)
+		var center: Vector3 = mi.global_transform * mi.get_aabb().get_center()
+		var b2 := fix.scaled(Vector3.ONE * s2)
+		_rig.transform = Transform3D(b2, -(b2 * center))
 	# 收集手指关节并校准弯曲轴/符号（选让指尖靠近掌心的方向）。
 	var palm := _sk.get_bone_global_rest(hi).origin
 	for f in FINGERS:
@@ -104,6 +113,15 @@ func _calibrate(joints: Array, tip_i: int, palm: Vector3) -> Dictionary:
 				best_d = d
 				best = {"joints": joints, "axis": axis, "sign": s}
 	return best
+
+func _find_mesh(n: Node) -> MeshInstance3D:
+	if n is MeshInstance3D:
+		return n as MeshInstance3D
+	for c in n.get_children():
+		var r := _find_mesh(c)
+		if r != null:
+			return r
+	return null
 
 func _find_class(n: Node, cls: String) -> Node:
 	if n.is_class(cls):
