@@ -92,22 +92,20 @@ func _test_viewmodel() -> void:
 	cam.add_child(vm)
 	await get_tree().process_frame
 	_check("初始隐藏", not vm.visible)
-	vm.set_card({"rank": "7", "suit": "♥"})
+	_check("单手模式（没有左手/代理牌）", vm.get_node_or_null("Left") == null and vm.get_node_or_null("Card") == null)
 	vm.set_state("hold")
 	for i in 40:
 		vm._process(1.0 / 60.0)
 	_check("hold 可见", vm.visible)
-	_check("hold 显示牌", vm._card_holder.visible)
-	var card_bottom: float = vm._card_holder.position.y - 0.28
-	_check("HOLD 手在牌下缘（握住牌）", absf(vm._right.position.y - card_bottom) < 0.07)
-	_check("HOLD 手在牌前面（拇指压面）", vm._right.position.z > vm._card_holder.position.z)
-	_check("双手左右分开不重叠", absf(vm._right.position.x - vm._left.position.x) > 0.15)
-	var hold_y: float = vm._card_holder.position.y
+	_check("手四指水平（手指轴为水平）", absf(vm._right.transform.basis.y.y) < 0.2)
+	_check("拇指内扣留缝（0.3~0.7）", vm._hand._thumb > 0.3 and vm._hand._thumb < 0.7)
+	var hold_y: float = vm._right.position.y
+	_check("手持在牌下缘（原大牌 z≈-0.38 之前）", vm._right.position.z > -0.38)
 	vm.set_state("peek")
-	for i in 30:
+	for i in 20:
 		vm._process(1.0 / 60.0)
-	_check("peek 牌抬高", vm._card_holder.position.y > hold_y + 0.02)
-	for i in 130:
+	_check("peek 手抬高", vm._right.position.y > hold_y + 0.01)
+	for i in 120:
 		vm._process(1.0 / 60.0)
 	_check("peek 1.5s 后回 idle 隐藏", vm.state() == "idle" and not vm.visible)
 	vm.queue_free()

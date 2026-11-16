@@ -65,6 +65,7 @@ var _viewer := 0
 var _viewmodel: ViewmodelHands = null   # 本机第一人称视口手臂（hold/peek 时出现）
 var _prev_pending_actor := -2           # 上一帧持有大牌的行动者（-2=未初始化）
 var _hand_hold_actor := -1              # 3P 大牌跟手的目标座位（-1=不跟手）
+var _own_hold := false                  # 本机持牌：把原来的大牌直接摆到相机前
 var crown_ready := true   # 结算冠军音结束前先不显示皇冠
 var _sel_active := false           # 当前是否有"选择"上下文（决定 hover 边框红/绿/白）
 var _hover_state := ""             # UIStyle hover 状态（slap/action/valid/invalid/warning/neutral）
@@ -1956,11 +1957,10 @@ func _update_hand_choreo(state: Dictionary, pending: Dictionary) -> void:
 	if _viewmodel == null or not is_instance_valid(_viewmodel):
 		return
 	var own := has_pending and actor == _viewer and not _ability_discard_active and not _pending_hold
+	_own_hold = own
 	if own:
 		_viewmodel.set_state("hold")
 		_viewmodel.set_card(pending)
-		if _pending_block != null and is_instance_valid(_pending_block):
-			_pending_block.visible = false
 	elif _viewmodel.state() == "hold":
 		_viewmodel.set_state("idle")
 
@@ -1979,11 +1979,20 @@ func play_own_peek(card: Dictionary) -> void:
 	_viewmodel.set_card(card)
 	_viewmodel.set_state("peek")
 
-## 3P 持牌：大牌位置跟随该席右手挂点（只改位置，朝向仍走 update_facing）。
+## 持牌时的大牌摆位：
+## - 本机：直接复用原来的大牌，摆到相机前（不再造代理牌），单手在牌下缘右侧。
+## - 3P：大牌跟随该席手骨（手在牌下缘右侧），朝向仍走 update_facing。
 func _follow_held_card() -> void:
-	if _hand_hold_actor < 0 or _pending_block == null or not is_instance_valid(_pending_block):
+	if _pending_block == null or not is_instance_valid(_pending_block):
 		return
 	if not _pending_block.visible or _pending_hold or _ability_discard_active:
+		return
+	if _own_hold and camera != null and camera.camera_node() != null:
+		var peek := _viewmodel != null and _viewmodel.state() == "peek"
+		var off := Vector3(0.0, -0.015, -0.32) if peek else Vector3(0.0, -0.03, -0.38)
+		_pending_block.global_transform = camera.camera_node().global_transform * Transform3D(Basis(), off)
+		return
+	if _hand_hold_actor < 0:
 		return
 	var r = _robot_at(_hand_hold_actor)
 	if r == null:
@@ -1991,5 +2000,5 @@ func _follow_held_card() -> void:
 	var anchor: Transform3D = r.hand_world_transform()
 	if anchor == Transform3D.IDENTITY:
 		return
-	var target: Vector3 = anchor.origin + anchor.basis.y * 0.11
+	var target: Vector3 = anchor.origin + anchor.basis.z * 0.10 - anchor.basis.y * 0.08
 	_pending_block.global_position = _pending_block.global_position.lerp(target, 0.35)

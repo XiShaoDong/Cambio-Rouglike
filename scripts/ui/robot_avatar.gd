@@ -371,10 +371,16 @@ func _apply_arm_pose() -> void:
 	var lo_b := _aim_basis(lo_inherited_b, fore_dir)
 	var elbow := shoulder + up_dir * up_len
 	var wrist := elbow + fore_dir * fore_len
-	var hdeg: Vector3 = Vector3(-90, 0, 0) if use_item else (def.get("hand_deg") as Vector3)
-	var hand_basis := Basis(Vector3.UP, _seat_yaw) \
-		* Basis.from_euler(Vector3(deg_to_rad(hdeg.x), deg_to_rad(hdeg.y), deg_to_rad(hdeg.z))) \
-		* Basis(Vector3(1, 0, 0), Vector3(0, 0, 1), Vector3(0, -1, 0))
+	var hand_basis: Basis
+	if bool(def.get("grip", false)) and not use_item:
+		# 单手抓握：四指水平（局部 +Y → 水平），掌心朝上，拇指朝演员/相机一侧。
+		hand_basis = Basis(Vector3.UP, _seat_yaw) \
+			* Basis(Vector3(0, 0, 1), Vector3(1, 0, 0), Vector3(0, 1, 0))
+	else:
+		var hdeg: Vector3 = Vector3(-90, 0, 0) if use_item else (def.get("hand_deg") as Vector3)
+		hand_basis = Basis(Vector3.UP, _seat_yaw) \
+			* Basis.from_euler(Vector3(deg_to_rad(hdeg.x), deg_to_rad(hdeg.y), deg_to_rad(hdeg.z))) \
+			* Basis(Vector3(1, 0, 0), Vector3(0, 0, 1), Vector3(0, -1, 0))
 	var up_raised := Transform3D(up_b, shoulder)
 	var lo_raised := Transform3D(lo_b, elbow)
 	var hand_raised := Transform3D(hand_basis, wrist)

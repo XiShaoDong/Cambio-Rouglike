@@ -151,7 +151,7 @@
 - **手部模型**：分段圆润手（掌 + 4 指×3 节带指甲 + 拇指 2 节）；`set_curl/set_thumb/snap`、`card_anchor`；拇指朝掌面收拢压牌。
 - **姿态/状态机**：`hand_pose.gd` + `hand_pose_machine.gd`（draw/peek/place 链，纯逻辑）。
 - **3P**：`robot_avatar.gd` 真 FK（肩→肘→腕按骨长累加，修复手停 T-pose/插身体）；手模型按骨骼 scale 反向补偿；`table3d_view._follow_held_card` 用 `hand_world_transform()` 让大牌跟手（朝向仍走 update_facing）；`_update_hand_choreo` 由 pending 驱动，`play_peer_peek` 接 peek 事件。
-- **1P**：`viewmodel_hands.gd` 挂相机（只露手+短小臂）；底边中点轴心扇形（1..5 张）；HOLD 双手压牌下缘、PEEK 单手举牌 1.5s；本机持牌时世界大牌隐藏。
+- **1P**：`viewmodel_hands.gd` 挂相机（只露右手 + 短小臂）；四指水平、拇指内扣留缝（curl .62 / thumb .55）；HOLD 手在牌下缘右侧、PEEK 抬到视线下方；**不画代理牌**，直接复用原大牌由 `_follow_held_card` 摆到相机前（`_own_hold`）。
 - **测试**：`verify_hand_pose` 29/29、robot 87/87、item_hand 43/43、table3d 77/77、interaction 101/101、exchange 95/95。详见 `UI开发.md` §12。
 
 ## 3. 架构不变量（禁止无理由重构）

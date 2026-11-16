@@ -504,7 +504,7 @@ $GODOT --headless --path . res://tests/verify_hint.tscn
 
 - 与 §11（`avatar-hand-GLM` 旧实现）并列的新实现，按 `docs/superpowers/specs/2026-11-12-avatar-hand-animation-design.svg` v3：
 - **手部模型**：圆润分段手（掌 + 4 指×3 节带指甲 + 拇指 2 节）；拇指弯曲改为朝**掌面 +Z** 收拢（压牌面下缘），四指在牌后。
-- **1P 视口手臂**：`viewmodel_hands.gd` 重写——牌以**底边中点公共轴心**展开（1..5 张，默认单张 pending）；HOLD 双手在牌下缘左右两侧、拇指压面；PEEK 右手单手握牌举到视线下方，左手垂下；只露手 + 短小臂。
+- **1P 视口手臂**：`viewmodel_hands.gd`——**单手**（只露右手 + 短小臂）；四指**水平**、掌心朝上、**拇指内扣向手掌留缝**（curl .62 / thumb .55）；HOLD 手在牌下缘右侧、PEEK 抬到视线下方。**牌不再画代理模型**：直接复用世界里的原大牌，由 `table3d_view._follow_held_card` 摆到相机前（`_own_hold`，HOLD z≈-0.38 / PEEK z≈-0.32）。
 - **3P 牌跟手**：`table3d_view._follow_held_card()` 每帧把大牌位置 lerp 到该席 `hand_card_transform()` 挂点上方（朝向仍走 `update_facing`）；`_hand_hold_actor` 由 pending 出现/消失维护（本机不跟手，走视口手臂）。
 - **与 §11 的差异**：3P 牌真正跟随手部挂点；拇指压面方向修正；1P 扇形轴心正确；其余（姿态/状态机/测试）同源。
 - **修正（2026-11-12 追加）**：
