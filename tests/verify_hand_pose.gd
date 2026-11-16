@@ -27,13 +27,15 @@ func _test_hand() -> void:
 	var h := AvatarHand.new()
 	add_child(h)
 	await get_tree().process_frame
-	_check("手模型有网格（掌+指节+指甲）", h.mesh_count() >= 6)
+	_check("手模型有网格", h.mesh_count() >= 1)
 	_check("牌挂点存在", h.card_anchor != null)
+	_check("使用骨骼手（VR hands rig）", h.rig_loaded)
 	h.snap(1.0, 1.0)
-	var root: Node3D = h._finger_roots[0]
-	_check("curl=1 指根弯曲>60°", absf(root.rotation_degrees.x) > 60.0)
+	var i2: int = h._sk.find_bone("J_Right_HandIndex2")
+	var q := h._sk.get_bone_pose_rotation(i2)
+	_check("curl=1 手指骨骼旋转", absf(q.get_angle()) > 0.4)
 	h.snap(0.0, 0.0)
-	_check("curl=0 指根回直", absf(root.rotation_degrees.x) < 1.0)
+	_check("curl=0 手指骨骼回直", is_equal_approx(h._sk.get_bone_pose_rotation(i2).get_angle(), 0.0))
 	h.set_curl(0.5)
 	_check("set_curl 平滑未立即到位", h.curl() < 0.5)
 	h.queue_free()
@@ -98,7 +100,7 @@ func _test_viewmodel() -> void:
 		vm._process(1.0 / 60.0)
 	_check("hold 可见", vm.visible)
 	_check("手四指水平（手指轴为水平）", absf(vm._right.transform.basis.y.y) < 0.2)
-	_check("拇指内扣留缝（0.3~0.7）", vm._hand._thumb > 0.3 and vm._hand._thumb < 0.7)
+	_check("拇指内扣留缝（0.3~0.7）", vm._hand._thumb_curl > 0.3 and vm._hand._thumb_curl < 0.7)
 	var hold_y: float = vm._right.position.y
 	_check("手持在牌下缘（原大牌 z≈-0.38 之前）", vm._right.position.z > -0.38)
 	vm.set_state("peek")

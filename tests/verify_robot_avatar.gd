@@ -145,7 +145,7 @@ func _test_robot_avatar() -> void:
 	_check("右小臂已重绑蒙皮（可弯肘）", rerig_ok)
 	var hand_attach = robot._robot.get_node_or_null("Armature/Skeleton3D/HandR")
 	_check("右手模型挂到 hand.R 骨骼", hand_attach is BoneAttachment3D and (hand_attach as BoneAttachment3D).bone_name == "hand.R")
-	_check("右手模型含手掌+手指", robot._hand != null and robot._hand.mesh_count() >= 6)
+	_check("右手使用骨骼手模型", robot._hand != null and robot._hand.rig_loaded and robot._hand.mesh_count() >= 1)
 	robot.set_arm_up(true)
 	await get_tree().create_timer(0.5).timeout
 	_check("抬右手进度到位", robot.arm_progress() > 0.8)

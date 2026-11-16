@@ -1,40 +1,144 @@
 class_name AvatarHand
 extends Node3D
-## 低模机器人手 v2：圆润分段手指（4 指 × 3 节 + 指甲）+ 拇指（2 节），可程序化弯曲。
-## 局部约定：+Y = 指根→指尖方向，+Z = 掌面法线（掌心侧）；curl 时手指向 +Z 合拢。
-## 挂在 hand.R 骨骼（3P）或 1P 视口手臂；材质由外部 set_material 传入。
+## 手部模型：优先使用 VR 骨骼手（assets/hands/vr_hand_right.glb，右手 23 骨骼）；
+## 资源缺失时回退旧的程序化方块手。局部约定统一为：+Y=手指方向，+Z=掌心法线。
+## set_curl/set_thumb 平滑驱动手指骨骼；card_anchor 为牌挂点。
 
-const PALM_SIZE := Vector3(0.15, 0.13, 0.06)
-const FINGER_WIDTH := 0.030
-const FINGER_GAP := 0.036
-const SEG_LEN := [0.052, 0.044, 0.034]     # 近/中/末节
-const THUMB_LEN := [0.058, 0.046]
-const CURL_SPEED := 12.0                    # 每秒弯曲插值速度
+const RIG_PATH := "res://assets/hands/vr_hand_right.glb"
+const CURL_SPEED := 12.0
+const FINGERS := ["Index", "Middle", "Ring", "Pinky"]
+const JOINT_ANGLES := [68.0, 58.0, 44.0]   # 近/中/末节
+const THUMB_ANGLES := [32.0, 26.0, 20.0]
 
-var card_anchor: Node3D                    # 牌挂点（掌面侧，牌背贴掌心）
+var card_anchor: Node3D
+var rig_loaded := false
 
-var _meshes: Array[MeshInstance3D] = []
-var _finger_roots: Array[Node3D] = []
-var _finger_mids: Array[Node3D] = []
-var _finger_tips: Array[Node3D] = []
-var _thumb_root: Node3D
-var _thumb_mid: Node3D
+var _sk: Skeleton3D
+var _rig: Node3D
+var _bones := {}          # finger name -> {joints:[idx], axis:Vector3, sign:float}
+var _thumb := {}
 var _curl := 0.38
 var _curl_target := 0.38
-var _thumb := 0.38
+var _thumb_curl := 0.38
 var _thumb_target := 0.38
+# 程序化回退
+var _meshes: Array[MeshInstance3D] = []
+var _finger_roots: Array[Node3D] = []
 
 func _ready() -> void:
 	_build()
 
-func _process(delta: float) -> void:
-	if is_equal_approx(_curl, _curl_target) and is_equal_approx(_thumb, _thumb_target):
+func _build() -> void:
+	if _rig != null or not _meshes.is_empty():
 		return
-	_curl = move_toward(_curl, _curl_target, delta * CURL_SPEED)
-	_thumb = move_toward(_thumb, _thumb_target, delta * CURL_SPEED)
+	if ResourceLoader.exists(RIG_PATH):
+		if _build_rig():
+			return
+	_build_procedural()
+
+func _build_rig() -> bool:
+	var scn = load(RIG_PATH)
+	if scn == null:
+		return false
+	var inst = scn.instantiate()
+	if inst == null:
+		return false
+	_rig = inst
+	add_child(_rig)
+	_sk = _find_class(_rig, "Skeleton3D") as Skeleton3D
+	if _sk == null:
+		_rig.queue_free(); _rig = null
+		return false
+	# 姿态对齐：把骨骼手旋到 +Y 手指 / +Z 掌心。
+	var hi := _sk.find_bone("J_Right_Hand")
+	var ii := _sk.find_bone("J_Right_HandIndex1")
+	var i2 := _sk.find_bone("J_Right_HandIndex2")
+	var pi := _sk.find_bone("J_Right_HandPinky1")
+	var ti := _sk.find_bone("J_Right_HandThumb1")
+	if hi < 0 or ii < 0 or i2 < 0 or pi < 0:
+		_rig.queue_free(); _rig = null
+		return false
+	var ph := _sk.get_bone_global_rest(hi).origin
+	var y_dir := (_sk.get_bone_global_rest(i2).origin - _sk.get_bone_global_rest(ii).origin).normalized()
+	var across := (_sk.get_bone_global_rest(ii).origin - _sk.get_bone_global_rest(pi).origin).normalized()
+	var palm_n := y_dir.cross(across).normalized()
+	if ti >= 0 and palm_n.dot(_sk.get_bone_global_rest(ti).origin - ph) < 0.0:
+		palm_n = -palm_n
+	var x_dir := y_dir.cross(palm_n).normalized()
+	var fix := Basis(x_dir, y_dir, palm_n).transposed()
+	_rig.transform = Transform3D(fix, -ph)
+	# 收集手指关节并校准弯曲轴/符号（选让指尖靠近掌心的方向）。
+	var palm := _sk.get_bone_global_rest(hi).origin
+	for f in FINGERS:
+		var joints: Array = []
+		for n in [1, 2, 3, 4]:
+			var bi := _sk.find_bone("J_Right_Hand%s%d" % [f, n])
+			if bi >= 0:
+				joints.append(bi)
+		if joints.size() >= 4:
+			_bones[f] = _calibrate(joints, joints[3], palm)
+	_thumb = _calibrate([_sk.find_bone("J_Right_HandThumb1"), _sk.find_bone("J_Right_HandThumb2"),
+		_sk.find_bone("J_Right_HandThumb3"), _sk.find_bone("J_Right_HandThumb4")],
+		_sk.find_bone("J_Right_HandThumb4"), palm)
+	rig_loaded = true
+	card_anchor = Node3D.new()
+	card_anchor.name = "CardAnchor"
+	card_anchor.position = Vector3(0, 0.08, 0.02)
+	add_child(card_anchor)
+	_apply_curl()
+	return true
+
+## 每个关节尝试局部 X/Z 两轴 ±，取指尖离掌心更近的轴与符号；后续统一用该轴。
+func _calibrate(joints: Array, tip_i: int, palm: Vector3) -> Dictionary:
+	if joints.size() < 4 or tip_i < 0:
+		return {}
+	var j: int = int(joints[1])
+	var best := {"joints": joints, "axis": Vector3(0, 0, 1), "sign": 1.0}
+	var best_d := INF
+	for axis in [Vector3(0, 0, 1), Vector3(1, 0, 0)]:
+		for s in [1.0, -1.0]:
+			_sk.set_bone_pose_rotation(j, Quaternion(axis, deg_to_rad(30.0 * s)))
+			var d := _sk.get_bone_global_pose(tip_i).origin.distance_to(palm)
+			_sk.set_bone_pose_rotation(j, Quaternion())
+			if d < best_d:
+				best_d = d
+				best = {"joints": joints, "axis": axis, "sign": s}
+	return best
+
+func _find_class(n: Node, cls: String) -> Node:
+	if n.is_class(cls):
+		return n
+	for c in n.get_children():
+		var r := _find_class(c, cls)
+		if r != null:
+			return r
+	return null
+
+func _build_procedural() -> void:
+	var palm := BoxMesh.new()
+	palm.size = Vector3(0.15, 0.13, 0.06)
+	var pm := MeshInstance3D.new(); pm.mesh = palm; pm.position = Vector3(0, 0.065, 0)
+	add_child(pm); _meshes.append(pm)
+	for i in 4:
+		var root := Node3D.new()
+		root.position = Vector3((i - 1.5) * 0.036, 0.13, 0)
+		add_child(root)
+		var seg := MeshInstance3D.new()
+		var cap := CapsuleMesh.new(); cap.radius = 0.015; cap.height = 0.05
+		seg.mesh = cap; seg.position = Vector3(0, 0.025, 0)
+		root.add_child(seg); _meshes.append(seg)
+		_finger_roots.append(root)
+	card_anchor = Node3D.new(); card_anchor.position = Vector3(0, 0.07, 0.03)
+	add_child(card_anchor)
 	_apply_curl()
 
-## 兼容旧接口：整体弯曲度。
+func _process(delta: float) -> void:
+	if is_equal_approx(_curl, _curl_target) and is_equal_approx(_thumb_curl, _thumb_target):
+		return
+	_curl = move_toward(_curl, _curl_target, delta * CURL_SPEED)
+	_thumb_curl = move_toward(_thumb_curl, _thumb_target, delta * CURL_SPEED)
+	_apply_curl()
+
 func set_curl(c: float) -> void:
 	_curl_target = clampf(c, 0.0, 1.0)
 
@@ -44,114 +148,44 @@ func set_thumb(c: float) -> void:
 func curl() -> float:
 	return _curl
 
-## 一步到位（测试/初始化用）。
 func snap(c: float, thumb := -1.0) -> void:
 	set_curl(c)
 	if thumb >= 0.0:
 		set_thumb(thumb)
 	_curl = _curl_target
-	_thumb = _thumb_target
+	_thumb_curl = _thumb_target
 	_apply_curl()
 
 func set_material(mat: Material) -> void:
 	_build()
+	# 骨骼手自带贴图：只给程序化回退套材质。
 	for mi in _meshes:
 		mi.material_override = mat
 
 func mesh_count() -> int:
 	_build()
+	if rig_loaded:
+		var n := 0
+		for c in _rig.find_children("*", "MeshInstance3D", true, false):
+			n += 1
+		return n
 	return _meshes.size()
 
-func _build() -> void:
-	if not _meshes.is_empty():
-		return
-	_add_box(PALM_SIZE, Vector3(0.0, PALM_SIZE.y * 0.5, 0.0))
-	for i in 4:
-		var x := (float(i) - 1.5) * FINGER_GAP
-		var w := FINGER_WIDTH - float(i) * 0.002
-		var root := Node3D.new()
-		root.position = Vector3(x, PALM_SIZE.y, 0.0)
-		add_child(root)
-		_add_segment(root, w, SEG_LEN[0])
-		_knuckle(root, w * 0.55)
-		var mid := Node3D.new()
-		mid.position = Vector3(0.0, SEG_LEN[0], 0.0)
-		root.add_child(mid)
-		_add_segment(mid, w * 0.92, SEG_LEN[1])
-		_knuckle(mid, w * 0.5)
-		var tip := Node3D.new()
-		tip.position = Vector3(0.0, SEG_LEN[1], 0.0)
-		mid.add_child(tip)
-		_add_segment(tip, w * 0.84, SEG_LEN[2])
-		_add_nail(tip, w * 0.84, SEG_LEN[2])
-		_finger_roots.append(root)
-		_finger_mids.append(mid)
-		_finger_tips.append(tip)
-	_thumb_root = Node3D.new()
-	_thumb_root.position = Vector3(-PALM_SIZE.x * 0.42, PALM_SIZE.y * 0.55, PALM_SIZE.z * 0.5)
-	_thumb_root.rotation_degrees = Vector3(10.0, 0.0, -58.0)
-	add_child(_thumb_root)
-	_add_segment(_thumb_root, FINGER_WIDTH * 1.15, THUMB_LEN[0])
-	_thumb_mid = Node3D.new()
-	_thumb_mid.position = Vector3(0.0, THUMB_LEN[0], 0.0)
-	_thumb_root.add_child(_thumb_mid)
-	_add_segment(_thumb_mid, FINGER_WIDTH * 1.05, THUMB_LEN[1])
-	_add_nail(_thumb_mid, FINGER_WIDTH * 1.05, THUMB_LEN[1])
-	card_anchor = Node3D.new()
-	card_anchor.name = "CardAnchor"
-	card_anchor.position = Vector3(0.0, PALM_SIZE.y * 0.55, PALM_SIZE.z * 0.5 + 0.006)
-	add_child(card_anchor)
-	_apply_curl()
-
-func _add_box(size: Vector3, pos: Vector3) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = size
-	mi.mesh = box
-	mi.position = pos
-	add_child(mi)
-	_meshes.append(mi)
-	return mi
-
-## 圆润指节：胶囊段（沿 +Y）。
-func _add_segment(parent: Node3D, width: float, length: float) -> void:
-	var mi := MeshInstance3D.new()
-	var cap := CapsuleMesh.new()
-	cap.radius = width * 0.5
-	cap.height = length + width * 0.5
-	mi.mesh = cap
-	mi.position = Vector3(0.0, length * 0.5, 0.0)
-	parent.add_child(mi)
-	_meshes.append(mi)
-
-func _knuckle(parent: Node3D, radius: float) -> void:
-	var mi := MeshInstance3D.new()
-	var s := SphereMesh.new()
-	s.radius = radius
-	s.height = radius * 2.0
-	mi.mesh = s
-	parent.add_child(mi)
-	_meshes.append(mi)
-
-## 指甲：末节背面（-Z）的小薄片。
-func _add_nail(tip: Node3D, width: float, length: float) -> void:
-	var mi := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = Vector3(width * 0.55, length * 0.42, 0.004)
-	mi.mesh = box
-	mi.position = Vector3(0.0, length * 0.58, -width * 0.48)
-	mi.rotation_degrees.x = 6.0
-	tip.add_child(mi)
-	_meshes.append(mi)
-
 func _apply_curl() -> void:
-	for i in _finger_roots.size():
-		var r: float = float(i)
-		var taper := 1.0 - r * 0.06
-		(_finger_roots[i] as Node3D).rotation_degrees.x = 82.0 * _curl * taper
-		(_finger_mids[i] as Node3D).rotation_degrees.x = 86.0 * _curl * taper
-		(_finger_tips[i] as Node3D).rotation_degrees.x = 68.0 * _curl * taper
-	if _thumb_root != null and _thumb_mid != null:
-		# 拇指朝掌心面（+Z）收拢，压在牌面下缘。
-		_thumb_root.rotation_degrees.x = 10.0 + 42.0 * _thumb
-		_thumb_mid.rotation_degrees.x = 48.0 * _thumb
+	if not rig_loaded:
+		for i in _finger_roots.size():
+			(_finger_roots[i] as Node3D).rotation_degrees.x = 80.0 * _curl
+		return
+	for f in _bones.keys():
+		var d: Dictionary = _bones[f]
+		var joints: Array = d.joints
+		var axis: Vector3 = d.axis
+		var s: float = d.sign
+		for k in 3:
+			var j: int = int(joints[k + 1])
+			_sk.set_bone_pose_rotation(j, Quaternion(axis, deg_to_rad(JOINT_ANGLES[k] * _curl * s)))
+	if not _thumb.is_empty():
+		var t: Dictionary = _thumb
+		for k in 3:
+			var j: int = int(t.joints[k + 1])
+			_sk.set_bone_pose_rotation(j, Quaternion(t.axis, deg_to_rad(THUMB_ANGLES[k] * _thumb_curl * t.sign)))

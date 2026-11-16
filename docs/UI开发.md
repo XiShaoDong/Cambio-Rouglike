@@ -503,7 +503,7 @@ $GODOT --headless --path . res://tests/verify_hint.tscn
 ## 12. 2026-11-12 Avatar 手部 / 持牌动作（分支 `avtart-hand-dpseek`，按最终 SVG 实现）
 
 - 与 §11（`avatar-hand-GLM` 旧实现）并列的新实现，按 `docs/superpowers/specs/2026-11-12-avatar-hand-animation-design.svg` v3：
-- **手部模型**：圆润分段手（掌 + 4 指×3 节带指甲 + 拇指 2 节）；拇指弯曲改为朝**掌面 +Z** 收拢（压牌面下缘），四指在牌后。
+- **手部模型**：优先使用 **VR 骨骼手**（`assets/hands/vr_hand_right.glb`，右手 23 骨骼，Index/Middle/Ring/Pinky 各 4 节 + Thumb 4 节；Blender 转 GLB 时已剔除左手、贴 BaseColor）；`AvatarHand` 自动把骨骼手旋到“+Y 手指 / +Z 掌心”，并按“指尖靠近掌心”自动校准每个手指的弯曲轴与方向；资源缺失时回退程序化分段手。拇指弯曲改为朝**掌面 +Z** 收拢（压牌面下缘），四指在牌后。
 - **1P 视口手臂**：`viewmodel_hands.gd`——**单手**（只露右手 + 短小臂）；四指**水平**、掌心朝上、**拇指内扣向手掌留缝**（curl .62 / thumb .55）；HOLD 手在牌下缘右侧、PEEK 抬到视线下方。**牌不再画代理模型**：直接复用世界里的原大牌，由 `table3d_view._follow_held_card` 摆到相机前（`_own_hold`）。调试开关 `ViewmodelHands.SHOW_CARD=false`：**先不显示牌，只看手**；打开后牌缩放 `CARD_SCALE=0.62` 并后退（HOLD z≈-0.50 / PEEK z≈-0.46），避免挡视野。
 - **3P 牌跟手**：`table3d_view._follow_held_card()` 每帧把大牌位置 lerp 到该席 `hand_card_transform()` 挂点上方（朝向仍走 `update_facing`）；`_hand_hold_actor` 由 pending 出现/消失维护（本机不跟手，走视口手臂）。
 - **与 §11 的差异**：3P 牌真正跟随手部挂点；拇指压面方向修正；1P 扇形轴心正确；其余（姿态/状态机/测试）同源。
