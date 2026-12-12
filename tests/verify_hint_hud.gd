@@ -167,8 +167,7 @@ func _test_slap_row() -> void:
 	hud.set_slap_state(HintHud.SLAP_OPEN)
 	_check("重开窗口条重置满", is_equal_approx(hud.slap_bar().value, 1.0) and not hud.slap_exhausted())
 	hud._process(HintHud.SLAP_BAR_SECONDS + 0.1)
-	_check("走空：仍显示 SLAP OPEN，条隐藏", hud.slap_row_visible() and hud.slap_exhausted() \
-		and hud.slap_label().text == "SLAP OPEN" and not hud.slap_bar().visible)
+	_check("走空：SLAP 行直接隐藏", not hud.slap_row_visible() and hud.slap_exhausted())
 	hud.set_slap_state(HintHud.SLAP_HIDDEN)
 	hud.set_slap_state(HintHud.SLAP_OPEN)
 	await get_tree().process_frame

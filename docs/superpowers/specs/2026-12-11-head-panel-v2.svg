@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 980" width="1440" height="980">
+<title>KONG 头顶面板 v2（角落玻璃 + 放大 + 名字左对齐 + 固定配色 + 回合描边）</title>
+<defs>
+  <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#232b3c" stop-opacity="0.94"/><stop offset="1" stop-color="#161c28" stop-opacity="0.94"/>
+  </linearGradient>
+  <filter id="glowBlue" x="-60%" y="-60%" width="220%" height="220%">
+    <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#4C6FFF" flood-opacity="0.85"/>
+  </filter>
+  <filter id="glowAmber" x="-60%" y="-60%" width="220%" height="220%">
+    <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#E8B86D" flood-opacity="0.9"/>
+  </filter>
+  <filter id="glowCyan" x="-60%" y="-60%" width="220%" height="220%">
+    <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#6FD3FF" flood-opacity="0.85"/>
+  </filter>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+    <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000000" flood-opacity="0.45"/>
+  </filter>
+</defs>
+<rect width="1440" height="980" fill="#151821"/>
+<text x="44" y="44" font-family="PingFang SC,system-ui,sans-serif" font-size="20" font-weight="700" fill="#F1F3F9">头顶面板 v2 · 结合角落玻璃面板 + 回合描边</text>
+<text x="44" y="70" font-family="PingFang SC,system-ui,sans-serif" font-size="13" fill="#909AAD">改动：玻璃底（吃主题）· 放大（276×104，图标24/数字15/名字18）· 名字左对齐 · 金币与减分环固定色 · 外边框颜色=当前回合玩家色</text>
+
+<!-- ============ 活跃（当前回合）阿岚：蓝色描边+glow ============ -->
+<g transform="translate(70,120)">
+  <text x="0" y="-16" font-family="PingFang SC,system-ui,sans-serif" font-size="14" fill="#A3ADC0">当前回合玩家（外框=该玩家色 #4C6FFF + 光晕）</text>
+  <g filter="url(#glowBlue)">
+    <rect x="0" y="0" width="276" height="104" rx="12" fill="url(#glass)" stroke="#4C6FFF" stroke-width="2.5"/>
+  </g>
+  <rect x="0.8" y="0.8" width="274" height="102" rx="11.5" fill="none" stroke="#ffffff" stroke-opacity="0.06" stroke-width="1"/>
+  <!-- 名字左对齐 -->
+  <text x="18" y="32" font-family="PingFang SC,system-ui,sans-serif" font-size="19" font-weight="700" fill="#F1F3F9">阿岚</text>
+  <circle cx="258" cy="26" r="4.5" fill="#4C6FFF"/>
+  <!-- 生命 -->
+  <g transform="translate(18,52)" fill="#C94F61"><circle cx="6.4" cy="8.9" r="6.24"/><circle cx="17.6" cy="8.9" r="6.24"/><polygon points="0,11.3 24,11.3 12,23.9"/></g>
+  <text x="48" y="70" font-family="PingFang SC,system-ui,sans-serif" font-size="15" fill="#F1F3F9">2</text>
+  <!-- 金币：固定金色 -->
+  <g transform="translate(92,52)" fill="none" stroke="#E8B86D" stroke-width="2.2"><circle cx="12" cy="12" r="10.4"/><rect x="7.2" y="7.2" width="9.6" height="9.6"/></g>
+  <text x="120" y="70" font-family="PingFang SC,system-ui,sans-serif" font-size="15" fill="#F1F3F9">120</text>
+  <!-- 减分环：固定青色 3/8 -->
+  <g transform="translate(204,64)">
+    <circle r="12" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="3.2"/>
+    <path d="M 0 -12 A 12 12 0 0 1 8.49 8.49" fill="none" stroke="#6FD3FF" stroke-width="3.2" stroke-linecap="round" filter="url(#glowCyan)"/>
+  </g>
+  <text x="222" y="70" font-family="PingFang SC,system-ui,sans-serif" font-size="14" fill="#6FD3FF" font-weight="700">3/8</text>
+</g>
+
+<!-- 说明（右） -->
+<g transform="translate(380,132)" font-family="PingFang SC,system-ui,sans-serif" font-size="13" fill="#A3ADC0">
+  <text y="0">✓ 玻璃底（角落面板同款，随主题 dark/dark-1/light）</text>
+  <text y="24">✓ 名字左对齐、字号放大到 18、面板整体放大</text>
+  <text y="48" fill="#E8B86D">✓ 金币固定金 #E8B86D（不受主题 accent 影响）</text>
+  <text y="72" fill="#6FD3FF">✓ 减分环固定青 #6FD3FF / 满 #E8B86D（不受主题）</text>
+  <text y="96" fill="#4C6FFF">✓ 外边框=当前回合玩家色 + 光晕；非当前=中性 #4A5368</text>
+</g>
+
+<!-- ============ 非当前回合 Kong：中性描边 ============ -->
+<g transform="translate(70,300)">
+  <text x="0" y="-16" font-family="PingFang SC,system-ui,sans-serif" font-size="14" fill="#A3ADC0">非当前回合玩家（外框=中性 #4A5368，无光晕）</text>
+  <g filter="url(#shadow)">
+    <rect x="0" y="0" width="276" height="104" rx="12" fill="url(#glass)" stroke="#4A5368" stroke-width="1.4"/>
+  </g>
+  <text x="18" y="32" font-family="PingFang SC,system-ui,sans-serif" font-size="19" font-weight="700" fill="#F1F3F9">Kong</text>
+  <circle cx="258" cy="26" r="4.5" fill="#E8B86D"/>
+  <g transform="translate(18,52)" fill="#C94F61"><circle cx="6.4" cy="8.9" r="6.24"/><circle cx="17.6" cy="8.9" r="6.24"/><polygon points="0,11.3 24,11.3 12,23.9"/></g>
+  <text x="48" y="70" font-family="PingFang SC,system-ui,sans-serif" font-size="15" fill="#F1F3F9">1</text>
+  <g transform="translate(92,52)" fill="none" stroke="#E8B86D" stroke-width="2.2"><circle cx="12" cy="12" r="10.4"/><rect x="7.2" y="7.2" width="9.6" height="9.6"/></g>
+  <text x="120" y="70" font-family="PingFang SC,system-ui,sans-serif" font-size="15" fill="#F1F3F9">80</text>
+  <g transform="translate(204,64)">
+    <circle r="12" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="3.2"/>
+    <path d="M 0 -12 A 12 12 0 1 1 -12 0" fill="none" stroke="#6FD3FF" stroke-width="3.2" stroke-linecap="round"/>
+  </g>
+  <text x="222" y="70" font-family="PingFang SC,system-ui,sans-serif" font-size="14" fill="#6FD3FF" font-weight="700">6/8</text>
+</g>
+
+<!-- ============ 当前回合且满 8/8（金环也固定） ============ -->
+<g transform="translate(70,480)">
+  <text x="0" y="-16" font-family="PingFang SC,system-ui,sans-serif" font-size="14" fill="#A3ADC0">满 8（环与 8/8 一律金色固定，不改主题）· 外框仍=玩家色</text>
+  <g filter="url(#glowAmber)">
+    <rect x="0" y="0" width="276" height="104" rx="12" fill="url(#glass)" stroke="#E8B86D" stroke-width="2.5"/>
+  </g>
+  <text x="18" y="32" font-family="PingFang SC,system-ui,sans-serif" font-size="19" font-weight="700" fill="#F1F3F9">Kong</text>
+  <circle cx="258" cy="26" r="4.5" fill="#E8B86D"/>
+  <g transform="translate(18,52)" fill="#C94F61"><circle cx="6.4" cy="8.9" r="6.24"/><circle cx="17.6" cy="8.9" r="6.24"/><polygon points="0,11.3 24,11.3 12,23.9"/></g>
+  <text x="48" y="70" font-family="PingFang SC,system-ui,sans-serif" font-size="15" fill="#F1F3F9">1</text>
+  <g transform="translate(92,52)" fill="none" stroke="#E8B86D" stroke-width="2.2"><circle cx="12" cy="12" r="10.4"/><rect x="7.2" y="7.2" width="9.6" height="9.6"/></g>
+  <text x="120" y="70" font-family="PingFang SC,system-ui,sans-serif" font-size="15" fill="#F1F3F9">80</text>
+  <g transform="translate(204,64)">
+    <circle r="12" fill="none" stroke="#E8B86D" stroke-width="3.6"/>
+  </g>
+  <text x="222" y="70" font-family="PingFang SC,system-ui,sans-serif" font-size="14" fill="#E8B86D" font-weight="700">8/8</text>
+</g>
+
+<!-- ============ 场景示意：三个面板 + 机器人头，当前回合描边发光 ============ -->
+<text x="70" y="680" font-family="PingFang SC,system-ui,sans-serif" font-size="16" font-weight="700" fill="#F1F3F9">场景示意（三人，当前回合=阿岚，外框蓝色发光）</text>
+<g transform="translate(70,710) scale(0.72)">
+  <!-- 面板 A 阿岚 活跃 -->
+  <g transform="translate(0,0)" filter="url(#glowBlue)">
+    <rect width="276" height="104" rx="12" fill="url(#glass)" stroke="#4C6FFF" stroke-width="2.5"/>
+  </g>
+  <text x="18" y="32" font-size="19" font-weight="700" fill="#F1F3F9">阿岚</text>
+  <circle cx="258" cy="26" r="4.5" fill="#4C6FFF"/>
+  <g transform="translate(18,52)" fill="#C94F61"><circle cx="6.4" cy="8.9" r="6.24"/><circle cx="17.6" cy="8.9" r="6.24"/><polygon points="0,11.3 24,11.3 12,23.9"/></g>
+  <text x="48" y="70" font-size="15" fill="#F1F3F9">2</text>
+  <g transform="translate(92,52)" fill="none" stroke="#E8B86D" stroke-width="2.2"><circle cx="12" cy="12" r="10.4"/><rect x="7.2" y="7.2" width="9.6" height="9.6"/></g>
+  <text x="120" y="70" font-size="15" fill="#F1F3F9">120</text>
+  <g transform="translate(204,64)"><circle r="12" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="3.2"/><path d="M 0 -12 A 12 12 0 0 1 8.49 8.49" fill="none" stroke="#6FD3FF" stroke-width="3.2" stroke-linecap="round"/></g>
+  <text x="222" y="70" font-size="14" fill="#6FD3FF" font-weight="700">3/8</text>
+
+  <!-- 面板 B Kong 中性 -->
+  <g transform="translate(360,0)">
+    <rect width="276" height="104" rx="12" fill="url(#glass)" stroke="#4A5368" stroke-width="1.4"/>
+    <text x="18" y="32" font-size="19" font-weight="700" fill="#F1F3F9">Kong</text>
+    <circle cx="258" cy="26" r="4.5" fill="#E8B86D"/>
+    <g transform="translate(18,52)" fill="#C94F61"><circle cx="6.4" cy="8.9" r="6.24"/><circle cx="17.6" cy="8.9" r="6.24"/><polygon points="0,11.3 24,11.3 12,23.9"/></g>
+    <text x="48" y="70" font-size="15" fill="#F1F3F9">1</text>
+    <g transform="translate(92,52)" fill="none" stroke="#E8B86D" stroke-width="2.2"><circle cx="12" cy="12" r="10.4"/><rect x="7.2" y="7.2" width="9.6" height="9.6"/></g>
+    <text x="120" y="70" font-size="15" fill="#F1F3F9">80</text>
+    <g transform="translate(204,64)"><circle r="12" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="3.2"/><path d="M 0 -12 A 12 12 0 1 1 -12 0" fill="none" stroke="#6FD3FF" stroke-width="3.2" stroke-linecap="round"/></g>
+    <text x="222" y="70" font-size="14" fill="#6FD3FF" font-weight="700">6/8</text>
+  </g>
+
+  <!-- 面板 C 老白 中性 -->
+  <g transform="translate(720,0)">
+    <rect width="276" height="104" rx="12" fill="url(#glass)" stroke="#4A5368" stroke-width="1.4"/>
+    <text x="18" y="32" font-size="19" font-weight="700" fill="#F1F3F9">老白</text>
+    <circle cx="258" cy="26" r="4.5" fill="#53C99A"/>
+    <g transform="translate(18,52)" fill="#C94F61"><circle cx="6.4" cy="8.9" r="6.24"/><circle cx="17.6" cy="8.9" r="6.24"/><polygon points="0,11.3 24,11.3 12,23.9"/></g>
+    <text x="48" y="70" font-size="15" fill="#F1F3F9">2</text>
+    <g transform="translate(92,52)" fill="none" stroke="#E8B86D" stroke-width="2.2"><circle cx="12" cy="12" r="10.4"/><rect x="7.2" y="7.2" width="9.6" height="9.6"/></g>
+    <text x="120" y="70" font-size="15" fill="#F1F3F9">40</text>
+    <g transform="translate(204,64)"><circle r="12" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="3.2"/><path d="M 0 -12 A 12 12 0 1 1 -8.49 8.49" fill="none" stroke="#6FD3FF" stroke-width="3.2" stroke-linecap="round"/></g>
+    <text x="222" y="70" font-size="14" fill="#6FD3FF" font-weight="700">5/8</text>
+  </g>
+
+  <!-- 三个机器人头 -->
+  <g transform="translate(138,150)"><rect x="-44" y="-40" width="88" height="72" rx="24" fill="#c9d2df" stroke="#39424f" stroke-width="2"/><rect x="-34" y="-26" width="68" height="42" rx="16" fill="#0a0e16"/><circle cx="-14" cy="-6" r="7" fill="#4C6FFF"/><circle cx="14" cy="-6" r="7" fill="#4C6FFF"/></g>
+  <g transform="translate(498,150)"><rect x="-44" y="-40" width="88" height="72" rx="24" fill="#c9d2df" stroke="#39424f" stroke-width="2"/><rect x="-34" y="-26" width="68" height="42" rx="16" fill="#0a0e16"/><circle cx="-14" cy="-6" r="7" fill="#E8B86D"/><circle cx="14" cy="-6" r="7" fill="#E8B86D"/></g>
+  <g transform="translate(858,150)"><rect x="-44" y="-40" width="88" height="72" rx="24" fill="#c9d2df" stroke="#39424f" stroke-width="2"/><rect x="-34" y="-26" width="68" height="42" rx="16" fill="#0a0e16"/><circle cx="-14" cy="-6" r="7" fill="#53C99A"/><circle cx="14" cy="-6" r="7" fill="#53C99A"/></g>
+</g>
+
+<text x="70" y="960" font-family="PingFang SC,system-ui,sans-serif" font-size="12" fill="#909AAD">确认这版即可，我据此改代码（玻璃底 / 放大 / 名字左对齐 / 金币圆环固定色 / 回合=玩家色描边）。角落 HUD 也统一到同一组件与配色。</text>
+</svg>

@@ -80,7 +80,10 @@ var _border_mat: StandardMaterial3D
 var _show_border := false
 var _border_color := BORDER_WHITE
 const BORDER_LOCKED := Color(1.0, 0.42, 0.47, 0.95)  # 结算贴牌窗口锁死：红色虚线框
+const BORDER_EMPTY := Color(0.72, 0.78, 0.88, 0.55)  # 空弃牌堆：常驻虚线空位
 var _locked_dash := false
+var _empty := false
+var _pick_padding := 0.0
 var _border_offset_y := 0.0     # 边框相对卡面的额外高度（如抽牌堆要压到牌堆底部）
 var _glow_t := 0.0
 var _glow_on := false
@@ -306,7 +309,31 @@ func setup(slot: Dictionary) -> void:
 	if _visual != null:
 		_visual.transform = Transform3D.IDENTITY
 	scale = Vector3.ONE
+	_empty = false
+	if _visual != null:
+		_visual.visible = true
 	_apply_slot(slot)
+	_apply_border()
+
+## 空位（如开局弃牌堆）：隐藏卡面，只保留一圈常驻虚线。
+func set_empty(on: bool) -> void:
+	_build()
+	_empty = on
+	if _visual != null:
+		_visual.visible = not on
+	_apply_border()
+
+func is_empty() -> bool:
+	return _empty
+
+## 扩大拾取盒（空弃牌堆的虚线框比牌面大，准星擦到边缘也能选中）。
+func set_pick_padding(p: float) -> void:
+	_build()
+	_pick_padding = maxf(p, 0.0)
+	if _pick_shape != null and _pick_shape.shape is BoxShape3D:
+		var box := _pick_shape.shape as BoxShape3D
+		box.size = Vector3(Table3dLayout.BLOCK_SIZE.x + _pick_padding * 2.0,
+			Table3dLayout.PICK_HEIGHT, Table3dLayout.BLOCK_SIZE.z + _pick_padding * 2.0)
 
 ## 显示/隐藏右上角炸弹角标（公开炸弹标记，不涉及牌面）。
 func set_bomb(on: bool) -> void:
@@ -351,12 +378,14 @@ func set_actionable(on: bool) -> void:
 	_build()
 	_actionable = on
 	_paint_glow()
+	_apply_border()
 
 ## 可操作高亮的颜色（如弃牌堆"用能力"用橙色、取弃牌顶用金色）。
 func set_actionable_color(c: Color) -> void:
 	_actionable_color = c
 	if _actionable:
 		_paint_glow()
+	_apply_border()
 
 ## 准星悬停反馈：卡外一圈虚线边框（颜色由 table3d_view 按状态给：白/绿/红）。
 ## 注意：hover 不再驱动炫光（炫光留给 黄=可用 / 红·绿=贴牌对错 / 紫=护盾 提示）。
@@ -737,10 +766,13 @@ func _emit_segment_quad(im: ImmediateMesh, p: Vector2, q: Vector2, half_t: float
 func _apply_border() -> void:
 	if _border_mesh == null:
 		return
-	var on := (_show_border or _locked_dash) and _border_color.a > 0.0
+	var col := _border_color
+	if _empty and not _show_border and not _locked_dash:
+		col = _actionable_color if _actionable else BORDER_EMPTY
+	var on := (_show_border or _locked_dash or _empty) and col.a > 0.0
 	_border_mesh.visible = on
 	if on:
-		_border_mat.albedo_color = _border_color
+		_border_mat.albedo_color = col
 
 static func _back_texture() -> Texture2D:
 	if _back_tex == null:

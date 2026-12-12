@@ -25,6 +25,9 @@ func declare(sender: int, action_id := "") -> void:
 	if not game._check_action_id(sender, action_id):
 		game._reject(sender, game.RejectCode.DUPLICATE_OR_EXPIRED_ACTION, action_id)
 		return
+	if game.reduction_gate_enabled and int(game.player_reduction.get(sender, 0)) < ReductionSystem.THRESHOLD:
+		game._reject(sender, game.RejectCode.INSUFFICIENT_REDUCTION, action_id)
+		return
 	game.kong_caller = sender
 	game.kong_called_first_turn = not bool(game.players[sender].has_acted)
 	game.final_queue = TurnSystem.build_final_queue(game._alive_order(), sender)

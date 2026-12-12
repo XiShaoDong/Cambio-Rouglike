@@ -48,6 +48,7 @@ static func snapshot_for(state: Node, viewer_id: int) -> Dictionary:
 		"suspended": _suspended(state),
 		"offline_players": _offline_players(state),
 		"kong_caller": state.kong_caller,
+		"reduction_threshold": ReductionSystem.THRESHOLD,
 		"match_number": state.match_number,
 		"turn_index": int(state.turn_index),
 		"turn_effect": str(state.turn_effect_id),
@@ -146,6 +147,7 @@ static func _player_snapshot(state: Node, seat: int, reveal_all: bool, viewer_id
 	for i in 3:
 		relics.append(str(inventory[i]) if i < inventory.size() else "")
 	return {"id": seat, "name": player.name, "count": non_empty, "health": player.health,
+		"reduction": int(state.player_reduction.get(seat, 0)),
 		"color": str(player.get("color", "")),
 		# 淘汰延后一局生效：出局当局仍视为正常参与者（本局正常结算），下一局起才标观战
 		"eliminated": int(player.get("health", 0)) <= 0 and int(state.match_number) > int(player.get("eliminated_match", -1)),

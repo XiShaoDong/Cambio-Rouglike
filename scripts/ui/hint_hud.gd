@@ -334,16 +334,14 @@ func _on_swap_done(old: Label, inc: Label) -> void:
 	_animating = false
 	_layout()
 
-## SLAP 行是否可见：CLOSE 恒可见；结算窗口走空后隐藏；
-## 普通窗口 3s 倒计时走空后仍保留 "SLAP OPEN"（只隐藏数字/条），直到窗口关闭。
+## SLAP 行是否可见：CLOSE 恒可见；OPEN 的 3s 视觉倒计时走空后直接隐藏
+## （包括普通窗口和结算贴牌窗口），避免残留绿色 "SLAP OPEN"。
 func _slap_row_visible() -> bool:
 	if _slap_state == SLAP_CLOSE:
 		return true
 	if _slap_state != SLAP_OPEN:
 		return false
-	if _slap_settle:
-		return not _slap_exhausted
-	return true
+	return not _slap_exhausted
 
 ## 由 main 喂入状态；HIDDEN/CLOSE → OPEN 视为"新窗口"，重置 3s 倒计时。
 ## settle=true 文案用 SLAP SETTLE；普通窗口用 SLAP OPEN + 3/2/1（纯视觉，窗口可长于 3s）。
@@ -385,12 +383,8 @@ func _update_slap_visuals() -> void:
 		_slap_label.add_theme_color_override("font_color", c)
 		_set_bar_color(c)
 	elif _slap_exhausted:
-		# 普通窗口 3s 后仍开着：保留 SLAP OPEN，只隐藏数字/进度条。
+		# 走空后整行隐藏（_slap_row_visible=false）；这里只兜底隐藏进度条。
 		_slap_bar.visible = false
-		_slap_label.text = SLAP_TEXT_OPEN
-		_slap_label.add_theme_font_size_override("font_size", SLAP_FONT)
-		_slap_label.add_theme_color_override("font_color", SLAP_OPEN_COLOR)
-		_set_bar_color(SLAP_OPEN_COLOR)
 	else:
 		var secs2 := maxi(1, int(ceil(_slap_left)))
 		_slap_label.text = "%s  %d" % [SLAP_TEXT_OPEN, secs2]

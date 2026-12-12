@@ -32,9 +32,9 @@ const HAND_SPACING_SCALE := 1.1
 const BELL_PICK_SCALE := 2.0 / 3.0
 const STAT_VIEWPORT_SIZE := Vector2i(320, 120)
 const STAT_PANEL_OFFSET := Vector3(0.0, 0.75, 0.0)
-const STAT_PANEL_PIXEL_SIZE := 0.005
+const STAT_PANEL_PIXEL_SIZE := 0.0066
 const PENDING_Y := 0.633  # 大牌竖立悬浮中心离桌高度（=0.95×2/3；卡高 0.667 → 底≈0.30、顶≈0.967）
-const PENDING_THICKNESS := 0.06  # 大牌侧壁边条厚度（侧面可见"那里有张牌"；正面只露细线；0=关）
+const PENDING_THICKNESS := 0.0  # 大牌侧壁已关闭：不要侧面加宽
 const DEAL_INTERVAL := 0.15  # 开局发牌：每张间隔（秒，按 _deal_speed 缩放）
 const STAT_PANEL_ABOVE := 0.45   # 状态面板相对机器人头顶的上方间隙
 const MARKER_ABOVE_PANEL := 0.5  # 回合标识相对状态面板的上方间隙
@@ -148,6 +148,9 @@ func _bind() -> void:
 			_deck_node.get_parent().add_child(_deck_pile)
 			_deck_pile.position = Vector3(_deck_node.position.x, 0.0, _deck_node.position.z)
 	_discard_node = _discard_block
+	if _discard_block != null and _discard_block.has_method("set_pick_padding"):
+		# 空弃牌堆只显示虚线框；拾取盒略大于牌面，准星擦到虚线也能选中。
+		_discard_block.set_pick_padding(0.08)
 	# 弃牌堆视觉（卡边薄盒，正面朝上 → 不画卡背）挂在桌心 Center 下、与 DiscardTop 同 XZ。
 	if _discard_node != null:
 		_discard_pile = get_node_or_null("Center/DiscardPile")
@@ -338,7 +341,8 @@ func render(state: Dictionary, actionable := Callable(), ability_pending := fals
 		_update_relic_baskets(seat, p)
 		_apply_avatar(node, p, viewer, state)
 		if slot_i < _seat_panels.size():
-			_seat_panels[slot_i].set_data(str(p.get("name", "")), int(p.get("health", 0)), int(p.get("currency", 0)), int(p.get("count", 0)))
+			var active := int(state.get("current_player", -1)) == seat and not TURN_MARKER_HIDDEN_PHASES.has(int(state.get("phase", -1)))
+			_seat_panels[slot_i].set_data(str(p.get("name", "")), int(p.get("health", 0)), int(p.get("currency", 0)), int(p.get("count", 0)), int(p.get("reduction", 0)), int(state.get("reduction_threshold", 0)), active, _player_color(p))
 		if actionable.is_valid():
 			for slot_index in (p.get("slots", []) as Array).size():
 				if _card_blocks.has(seat) and _card_blocks[seat].has(slot_index):
@@ -371,10 +375,10 @@ func render(state: Dictionary, actionable := Callable(), ability_pending := fals
 	# 抽牌堆：轮到自己抽牌（TURN_DRAW）时金色光晕；结算贴牌窗口锁死（红色虚线框见 _set_locked_dash）
 	var locked_dash := ActionModel.settle_pending(state)
 	if _deck_block != null and is_instance_valid(_deck_block):
-		# 抽牌堆：只有当前玩家抽牌前可 hover/点击；其他人/抽牌后关闭拾取。
+		# 抽牌堆：拾取始终开启以支持 hover 的「可/不可触发」提示；点击再由 main 校验。
 		var draw_available := ActionModel.draw_available(state)
 		_deck_block.set_actionable(draw_available)
-		_deck_block.set_pick_enabled(draw_available)
+		_deck_block.set_pick_enabled(true)
 	var discard: Dictionary = state.get("discard", {})
 	var discard_count := int(state.get("discard_count", 0))
 	# 弃牌堆视觉随 discard_count 变高；顶牌 CardBlock 抬到堆顶
@@ -393,8 +397,16 @@ func render(state: Dictionary, actionable := Callable(), ability_pending := fals
 		or (pending_can_discard and not (ability_pending and pending_source == "draw"))
 	if _ability_discard_active:
 		# 能力牌本地视觉：大牌已飞向弃牌堆；落地后行动者看牌面、其他人看"眼睛"。
-		_discard_block.visible = not _discard_hold
-		if not _discard_hold:
+		if _discard_hold:
+			# 飞行途中：显示"上一张"弃牌顶（避免露出下方灰白堆盒 / 消失）。
+			var held: Dictionary = _discard_shown if not _discard_shown.is_empty() else discard
+			_discard_block.visible = not held.is_empty()
+			if not held.is_empty():
+				_discard_block.setup({"card": held})
+			_discard_block.set_pick_enabled(false)
+			_discard_block.set_actionable(false)
+		else:
+			_discard_block.visible = true
 			if _ability_discard_face:
 				_discard_block.setup({"card": _ability_discard_card})
 			else:
@@ -413,16 +425,18 @@ func render(state: Dictionary, actionable := Callable(), ability_pending := fals
 		_discard_block.set_actionable(false)
 	else:
 		_discard_block.visible = true
-		_discard_block.setup({"card": discard} if not discard.is_empty() else {})
+		var discard_empty := discard.is_empty()
+		_discard_block.setup({"card": discard} if not discard_empty else {})
+		_discard_block.set_empty(discard_empty)
 		_discard_block.set_pick({"kind": "discard"})
-		# 有弃牌顶就允许 hover（其他玩家只读查看）；可弃大牌/用能力时即使空堆也可点。
-		_discard_block.set_pick_enabled(discard_actionable or not discard.is_empty())
+		# 空弃牌堆也允许 hover/准星选中；点击时再由 ActionModel 校验是否可操作。
+		_discard_block.set_pick_enabled(true)
 		_discard_block.set_actionable_color(USE_POWER_COLOR if use_power else Table3dLayout.ACTIONABLE_COLOR)
 		_discard_block.set_actionable(discard_actionable)
 	_set_locked_dash(locked_dash)
 	var pending: Dictionary = state.get("pending", {})
 	if not _ability_discard_active:
-		_detect_draw(pending, discard)
+		_detect_draw(pending, discard, int(state.get("current_player", -1)))
 	_prev_pending = pending.duplicate()
 	_prev_discard = discard.duplicate()
 	_pending_seen = true
@@ -483,7 +497,7 @@ func _update_bell(state: Dictionary) -> void:
 	if _bell_model == null:
 		return
 	_bell_model.set_glow(ActionModel.kongbaya_available(state))
-	_bell_ring_refresh(ActionModel.bell_ring_state(state))
+	_bell_ring_refresh(ActionModel.bell_ring_state(state), ActionModel.bell_ring_progress(state))
 
 ## 铃铛状态圆环（贴桌面虚线圈，与卡牌 locked dash 同语义）：0=隐藏/1=绿(可点)/2=红(不可点)。
 const BELL_RING_RADIUS := 0.26   # 圆环半径（略大于铃铛底盘）
@@ -493,25 +507,52 @@ const BELL_DASH_COUNT := 24
 const BELL_DASH_SPLIT := 0.55    # 每段中实线占比（其余为间隙）
 
 var _bell_ring: MeshInstance3D = null
+var _bell_ring_key := ""
 
-func _bell_ring_refresh(mode: int) -> void:
+func _bell_ring_refresh(mode: int, progress: float) -> void:
 	if _bell_ring == null:
 		_bell_ring_build()
 		if _bell_ring == null:
 			return
 	_bell_ring.visible = mode != 0
-	var mat := _bell_ring.material_override as StandardMaterial3D
-	if mat != null:
-		# 绿=可点（呼应当前 slap HUD 绿）；红=不可点（与卡牌 locked dash 红一致）
-		mat.albedo_color = Color(0.5, 0.95, 0.55, 0.95) if mode == 1 else Color(1.0, 0.34, 0.34, 0.95)
+	if mode == 0:
+		return
+	# 点亮段数 = 减分进度 × 总段数（与记分器同语义）。
+	var lit := int(round(clampf(progress, 0.0, 1.0) * float(BELL_DASH_COUNT)))
+	var full := progress >= 0.999
+	var lit_col := Color(0.5, 0.95, 0.55, 0.95)  # mode1 可点=绿
+	if mode == 2:
+		lit_col = Color("E8B86D") if full else Color("6FD3FF")  # 满但非己=琥珀，进度中=青
+	var key := "%d|%d|%s" % [mode, lit, lit_col.to_html()]
+	if key == _bell_ring_key:
+		return
+	_bell_ring_key = key
+	_bell_ring_rebuild(lit, lit_col)
 
 func _bell_ring_build() -> void:
 	var bell := get_node_or_null("Center/KongBell") as Node3D
 	if bell == null:
 		return
+	var mi := MeshInstance3D.new()
+	mi.name = "DashRing"
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.vertex_color_use_as_albedo = true
+	mat.albedo_color = Color.WHITE
+	mi.material_override = mat
+	mi.position = Vector3(0.0, BELL_RING_Y, 0.0)
+	bell.add_child(mi)
+	_bell_ring = mi
+	_bell_ring_key = ""
+
+func _bell_ring_rebuild(lit: int, lit_col: Color) -> void:
+	if _bell_ring == null:
+		return
 	var inner := BELL_RING_RADIUS - BELL_RING_W * 0.5
 	var outer := BELL_RING_RADIUS + BELL_RING_W * 0.5
 	var step := TAU / float(BELL_DASH_COUNT)
+	var dim := Color(1.0, 0.34, 0.34, 0.30)
 	var im := ImmediateMesh.new()
 	for i in BELL_DASH_COUNT:
 		var a0 := float(i) * step
@@ -521,6 +562,7 @@ func _bell_ring_build() -> void:
 		var p2 := Vector3(cos(a1) * inner, 0.0, sin(a1) * inner)
 		var p3 := Vector3(cos(a0) * inner, 0.0, sin(a0) * inner)
 		im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+		im.surface_set_color(lit_col if i < lit else dim)
 		im.surface_add_vertex(p0)
 		im.surface_add_vertex(p1)
 		im.surface_add_vertex(p2)
@@ -528,19 +570,30 @@ func _bell_ring_build() -> void:
 		im.surface_add_vertex(p2)
 		im.surface_add_vertex(p3)
 		im.surface_end()
-	var mi := MeshInstance3D.new()
-	mi.name = "DashRing"
-	mi.mesh = im
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = Color(0.5, 0.95, 0.55, 0.95)
-	mi.material_override = mat
-	mi.position = Vector3(0.0, BELL_RING_Y, 0.0)
-	bell.add_child(mi)
-	_bell_ring = mi
+	_bell_ring.mesh = im
 
 ## 座位世界坐标（与相机基准同一角度约定）。
+## 玩家机体色（快照 players[].color，如 "#4C6FFF"）；无则回退默认蓝。
+func _player_color(p: Dictionary) -> Color:
+	var s := str(p.get("color", ""))
+	if s.is_empty():
+		return Color(0.45, 0.55, 0.9)
+	return Color(s)
+
+## 某座位头顶状态面板的屏幕坐标（用于「+N」飞入记分位）。无相机/在背后 → (-1,-1)。
+func seat_panel_screen_pos(seat: int) -> Vector2:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return Vector2(-1, -1)
+	var node := get_node_or_null("Seats/Seat%d" % seat) as Node3D
+	if node == null:
+		return Vector2(-1, -1)
+	var av := node.get_node_or_null("Avatar") as Node3D
+	var base := (av.global_position if av != null else node.global_position) + Vector3(0.0, 1.5, 0.0)
+	if cam.is_position_behind(base):
+		return Vector2(-1, -1)
+	return cam.unproject_position(base)
+
 func _seat_world(angle_deg: float) -> Vector3:
 	var a := deg_to_rad(angle_deg)
 	return Vector3(sin(a), 0.0, cos(a)) * Table3dLayout.SEAT_RADIUS
@@ -750,7 +803,11 @@ func _apply_avatar(seat_node: Node3D, p: Dictionary, viewer: int, state: Diction
 		robot.set_crown(crown_ready and prev_winners.has(seat))
 		# 离线/出局：头顶光环（😇 式金环），table3d 不再向其喂注视目标（视线冻结在正前）
 		robot.set_halo(ghost)
-		robot.set_seat_yaw(_seat_yaw_of(seat_node))
+		# 手臂/手姿态的 +Z 应朝桌心；座位节点在 1/3 号位是朝外的，直接用它会让手臂插进身体。
+		var to_center := Vector3.ZERO - (seat_node as Node3D).global_position
+		to_center.y = 0.0
+		var arm_yaw := atan2(to_center.x, to_center.z) if to_center.length_squared() > 0.001 else _seat_yaw_of(seat_node)
+		robot.set_seat_yaw(arm_yaw)
 		_avatar_meta[seat] = {"ghost": ghost}
 	# 头顶状态面板与回合标识随机器人高度定位（占位 Head/Body 已在 _attach_robot 隐藏）。
 	var sprite := avatar.get_node_or_null("StatPanel")
@@ -759,7 +816,8 @@ func _apply_avatar(seat_node: Node3D, p: Dictionary, viewer: int, state: Diction
 	var marker := avatar.get_node_or_null("TurnMarker")
 	if marker != null:
 		marker.position.y = head_top_local + STAT_PANEL_ABOVE + MARKER_ABOVE_PANEL
-		marker.visible = avatar.visible and _is_current_turn(state, seat)
+		# 回合标识已并入状态面板（外框玩家色 + 「看牌」胶囊）：旧悬浮三角/看牌停用。
+		marker.visible = false
 
 ## 在座位 Avatar 下挂 Robot 角色（替代原 Body/Head 占位），并隐藏占位节点
 ## （保留节点供 tuner/测试定位；节点名/路径契约不变）。
@@ -822,6 +880,7 @@ func update_avatars(cam: Camera3D, remote_looks := {}, remote_zoom := {}, local_
 			robot.set_gaze_target_world(remote_looks[seat])
 			robot.set_eye_zoom(bool(remote_zoom.get(seat, false)))
 			robot.set_talking(bool(remote_talk.get(seat, false)))
+			# 手臂姿态仍同步，但 RobotAvatar 内部已不再显示旧骨骼手（道具手牌用 2D 手部）。
 			robot.set_arm_up(bool(remote_arm.get(seat, false)))
 		else:
 			# 无同步数据的席位（2D / 旧客户端）只看本机相机；不能继承本机的放大/说话，
@@ -829,7 +888,7 @@ func update_avatars(cam: Camera3D, remote_looks := {}, remote_zoom := {}, local_
 			robot.set_gaze_target_world(cam.global_position)
 			robot.set_eye_zoom(false)
 			robot.set_talking(false)
-			# 无远程数据时：只有 viewer 自己（若可见）用本机抬臂，其他席保持放下。
+			# 手臂姿态仍同步；手模型由 RobotAvatar 在道具抬臂时隐藏。
 			robot.set_arm_up(local_arm if seat == _viewer else false)
 	_follow_held_card()
 
@@ -1628,17 +1687,20 @@ func clear_ability_discard() -> void:
 	_ability_discard_active = false
 	_ability_discard_card = {}
 	_ability_discard_face = false
+	_discard_hold = false
+	_discard_shown = {}
 	_refresh()
 
 func _spawn_fly(from: Transform3D, to: Transform3D, data: Dictionary,
-		start_up: bool, end_up: bool, on_land := Callable()) -> CardFly:
+		start_up: bool, end_up: bool, on_land := Callable(), refresh := true) -> CardFly:
 	var f := CardFly.new()
 	add_child(f)
 	f.finished.connect(func():
 		_flyers = _live_flyers()
 		if on_land.is_valid():
 			on_land.call()
-		_refresh())
+		if refresh:
+			_refresh())
 	f.play(from, to, data, start_up, end_up)
 	_flyers.append(f)
 	return f
@@ -1725,26 +1787,72 @@ func _end_discard_hold() -> void:
 
 ## 快照检测：pending 由空→非空 = 有人抽牌/取弃牌顶 → 播飞牌（viewer 无关，所有人可见）。
 ## 来源判定（无需协议字段）：弃牌顶未变 = 抽牌堆；弃牌顶变了 = 取弃牌顶。
-func _detect_draw(pending: Dictionary, discard: Dictionary) -> void:
+func _stable_pending_xform(actor: int) -> Transform3D:
+	var deck := center_xform("deck").origin
+	var disc := center_xform("discard").origin
+	var mid := (deck + disc) * 0.5
+	var a := deg_to_rad(Table3dLayout.seat_angle(actor))
+	var fwd := Vector3(sin(a), 0.0, cos(a))
+	var up := Vector3.UP
+	var x := fwd.cross(up).normalized()
+	if x.length_squared() < 0.0001:
+		x = Vector3.RIGHT
+	var basis := Basis(x, fwd, up).scaled(Vector3.ONE * (ViewmodelHands.CARD_SCALE * 1.5))
+	return Transform3D(basis, Vector3(mid.x, PENDING_Y, mid.z))
+
+
+func _own_held_card_xform(peek := false) -> Transform3D:
+	if camera == null or camera.camera_node() == null:
+		return Transform3D.IDENTITY
+	var off: Vector3 = Vector3(0.20, -0.13, -0.70) if peek else Vector3(0.22, -0.19, -0.75)
+	var cam: Camera3D = camera.camera_node()
+	var cam_xf: Transform3D = cam.global_transform
+	var pos: Vector3 = cam_xf * off
+	var up := Vector3.UP
+	var fwd: Vector3 = cam_xf.basis.z
+	fwd.y = 0.0
+	if fwd.length_squared() < 0.0001:
+		fwd = Vector3(0.0, 0.0, 1.0)
+	fwd = fwd.normalized()
+	var x: Vector3 = fwd.cross(up).normalized()
+	if x.length_squared() < 0.0001:
+		x = Vector3.RIGHT
+	var card_basis := Basis(x, fwd, up).scaled(Vector3.ONE * ViewmodelHands.CARD_SCALE)
+	return Transform3D(card_basis, pos)
+
+
+func _detect_draw(pending: Dictionary, discard: Dictionary, actor := -1) -> void:
 	if not _pending_seen or _pending_hold:
 		return   # 进入 3D 首帧 / 已有在途抽牌飞牌：不触发
 	if pending.is_empty():
 		return
 	if not _prev_pending.is_empty() and str(_prev_pending.get("card_id", "")) == str(pending.get("card_id", "")):
 		return   # 同一张大牌，非新抽牌
-	_anim_draw(pending, str(discard) != str(_prev_discard))
+	_anim_draw(pending, str(discard) != str(_prev_discard), actor)
 
 ## 抽牌飞牌：牌从抽牌堆（或弃牌堆）飞到竖立大牌位置。行动者（可见牌面）飞行中翻到正面，他人一直背面。
-func _anim_draw(pending: Dictionary, from_discard: bool) -> void:
+func _anim_draw(pending: Dictionary, from_discard: bool, actor := -1) -> void:
 	var face_up := pending.has("rank")
 	var data: Dictionary = pending.duplicate()
 	data.erase("source")
 	data.erase("hidden")
 	var from_x := center_xform("discard") if from_discard else center_xform("deck")
-	var to_x := center_xform("pending")
+	# 目标不能用 _pending_node 的当前位置：它可能还停在上一位玩家手里/桌心。
+	# 本机抽牌 → 直接飞向本机持牌位置；其他人抽牌 → 飞向稳定的桌心 pending 位。
+	var to_x := _own_held_card_xform(false) if actor == _viewer else _stable_pending_xform(actor)
+	if to_x == Transform3D.IDENTITY:
+		to_x = _stable_pending_xform(actor)
 	_pending_hold = true
+	# 抽牌落地不做全量 render：只解除 hold 并显示 pending。全量 render 会重建/重设
+	# pending 的 hover，造成卡牌闪一下、hover 短暂失效。
 	_spawn_fly(from_x, to_x, data if face_up else {}, false, face_up, func():
-		_pending_hold = false)
+		_pending_hold = false
+		if _pending_block != null and is_instance_valid(_pending_block):
+			_pending_block.visible = true
+		# 不跑全量 render，只更新手/牌的状态，保留 pending 的 hover。
+		var p: Dictionary = _last_state.get("pending", {})
+		_update_hand_choreo(_last_state, p)
+		_follow_held_card(), false)
 
 func _anim_replace(data: Dictionary) -> void:
 	var actor := int(data.get("actor", 0))
@@ -1812,6 +1920,10 @@ func _anim_swap(data: Dictionary) -> void:
 	_spawn_fly(xb, xa, b_data, b_start, b_end, done)
 
 func _anim_discard(data: Dictionary) -> void:
+	# 能力牌（J/Q）已由 begin_ability_discard 飞到弃牌堆并显示；服务器随后补发的 discard
+	# 事件不再重复飞一次（否则 J「不交换」会出现第二次弃牌动画 / 弃牌堆像多一张）。
+	if _ability_discard_active:
+		return
 	var actor := int(data.get("actor", 0))
 	_pending_block.visible = false
 	_begin_discard_hold()
@@ -1941,6 +2053,7 @@ func _update_hand_choreo(state: Dictionary, pending: Dictionary) -> void:
 	var actor := int(state.get("current_player", -1))
 	var has_pending := not pending.is_empty()
 	if has_pending:
+		# 其他玩家看到该玩家机器人抬起手臂（机器人自己的手臂，不显示 VR 手模型）。
 		if actor >= 0 and _prev_pending_actor != actor and actor != _viewer:
 			var r = _robot_at(actor)
 			if r != null:
@@ -1956,12 +2069,17 @@ func _update_hand_choreo(state: Dictionary, pending: Dictionary) -> void:
 		_hand_hold_actor = -1
 	if _viewmodel == null or not is_instance_valid(_viewmodel):
 		return
-	var own := has_pending and actor == _viewer and not _ability_discard_active and not _pending_hold
+	# 手在抽牌飞行期间就显示（牌本身由 _pending_hold 隐藏），落地时不会突然冒出手。
+	var hand_own := has_pending and actor == _viewer and not _ability_discard_active
+	var own := hand_own and not _pending_hold
 	_own_hold = own
-	if own:
+	# 本机真正持牌（牌在相机前）时关闭拾取；抽牌飞行中牌还隐藏着，保留悬停拾取。
+	if _pending_block != null and is_instance_valid(_pending_block):
+		_pending_block.set_pick_enabled(not own and not _ability_discard_active and not pending.is_empty())
+	if hand_own:
 		_viewmodel.set_state("hold")
 		_viewmodel.set_card(pending)
-		if _pending_block != null and is_instance_valid(_pending_block):
+		if own and _pending_block != null and is_instance_valid(_pending_block):
 			if not ViewmodelHands.SHOW_CARD:
 				_pending_block.visible = false
 			else:
@@ -1975,6 +2093,7 @@ func _update_hand_choreo(state: Dictionary, pending: Dictionary) -> void:
 func play_peer_peek(seat: int) -> void:
 	if seat == _viewer:
 		return
+	# 远端看牌：抬机器人自己的手臂（不显示 VR 手）。
 	var r = _robot_at(seat)
 	if r != null:
 		r.set_hand_action("peek")
@@ -1992,6 +2111,9 @@ func play_own_peek(card: Dictionary) -> void:
 func _follow_held_card() -> void:
 	if _pending_block == null or not is_instance_valid(_pending_block):
 		return
+	# 本机持牌时牌贴在相机前：持续关闭拾取，避免挡住准星射线（抽牌后无法选目标）。
+	if _own_hold:
+		_pending_block.set_pick_enabled(false)
 	if not _pending_block.visible or _pending_hold or _ability_discard_active:
 		return
 	if _own_hold and camera != null and camera.camera_node() != null:
@@ -1999,20 +2121,22 @@ func _follow_held_card() -> void:
 			# 调试期先藏牌，只看手部。
 			_pending_block.visible = false
 			return
-		_pending_block.scale = Vector3.ONE * ViewmodelHands.CARD_SCALE
 		var peek := _viewmodel != null and _viewmodel.state() == "peek"
-		var off := Vector3(0.0, -0.04, -0.46) if peek else Vector3(0.0, -0.055, -0.50)
-		_pending_block.global_transform = camera.camera_node().global_transform * Transform3D(Basis(), off)
+		_pending_block.global_transform = _own_held_card_xform(peek)
 		return
-	if _pending_block.scale != Vector3.ONE:
-		_pending_block.scale = Vector3.ONE
 	if _hand_hold_actor < 0:
+		if _pending_block.scale != Vector3.ONE:
+			_pending_block.scale = Vector3.ONE
 		return
+	# 远端持牌时牌在别人手里/手前，关闭拾取避免挡住别人的准星射线。
+	_pending_block.set_pick_enabled(false)
 	var r = _robot_at(_hand_hold_actor)
 	if r == null:
 		return
 	var anchor: Transform3D = r.hand_world_transform()
 	if anchor == Transform3D.IDENTITY:
 		return
-	var target: Vector3 = anchor.origin + anchor.basis.z * 0.10 - anchor.basis.y * 0.08
+	# 远端持牌：第三人称牌放大 1.5×，悬浮在抬起的手腕上方（不跟随 VR 手模型）。
+	_pending_block.scale = Vector3.ONE * (ViewmodelHands.CARD_SCALE * 1.5)
+	var target: Vector3 = anchor.origin + Vector3.UP * 0.18
 	_pending_block.global_position = _pending_block.global_position.lerp(target, 0.35)

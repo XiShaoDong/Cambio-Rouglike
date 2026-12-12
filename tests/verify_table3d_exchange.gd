@@ -430,6 +430,7 @@ func _test_discard_pile_actionable() -> void:
 	view.render(s)
 	await get_tree().process_frame
 	_check("TURN_DRAW 弃牌堆可点", disc.is_pick_enabled())
+	_check("有弃牌顶时不显示空位虚线", not disc.is_empty() and not disc.has_border())
 	_check("TURN_DRAW 弃牌堆金色光晕", disc.has_glow() and disc.glow_color() == Table3dLayout.ACTIONABLE_COLOR)
 	_check("TURN_DRAW 自己抽牌 → 抽牌堆金色光晕", deck.has_glow() and deck.glow_color() == Table3dLayout.ACTIONABLE_COLOR)
 	# TURN_DECISION 当前玩家 + pending(draw) → 可弃大牌 + 光晕；大牌本身不可点
@@ -439,7 +440,8 @@ func _test_discard_pile_actionable() -> void:
 	s2["pending"] = {"rank": "Q", "suit": "♦", "source": "draw"}
 	view.render(s2)
 	await get_tree().process_frame
-	_check("TURN_DECISION 弃牌堆可点（弃大牌）", disc.is_pick_enabled())
+	_check("TURN_DECISION 空弃牌堆可点（弃大牌）", disc.is_pick_enabled())
+	_check("TURN_DECISION 空弃牌堆显示常驻虚线", disc.is_empty() and disc.has_border())
 	_check("TURN_DECISION 弃牌堆橙色光晕（用能力）", disc.has_glow() and disc.glow_color() == Table3dView.USE_POWER_COLOR)
 	_check("空弃牌堆略高于桌面（橙光不被桌面遮住）", (view.get_node("Center/DiscardTop") as Node3D).position.y >= Table3dView.STACK_BASE_LIFT - 0.0001)
 	_check("大牌保留 hover 拾取（用于解释气泡）", view._pending_block.is_pick_enabled())
@@ -450,7 +452,8 @@ func _test_discard_pile_actionable() -> void:
 	s3["pending"] = {"card_id": "zzz", "hidden": true}
 	view.render(s3)
 	await get_tree().process_frame
-	_check("非当前弃牌堆不可点", not disc.is_pick_enabled())
+	_check("非当前弃牌堆可 hover 但动作不可用", disc.is_pick_enabled() and not ActionModel.discard_pile_actionable(s3))
+	_check("非当前空弃牌堆仍有虚线空位", disc.is_empty() and disc.has_border())
 	_check("非当前弃牌堆不光晕", not disc.has_glow())
 	_check("非当前抽牌堆不光晕", not deck.has_glow())
 	view.queue_free()

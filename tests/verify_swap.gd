@@ -56,6 +56,10 @@ func _run() -> void:
 	main_node.latest_state.pending = {"rank": "10", "suit": "♠", "value": 10, "source": "draw"}
 	main_node._render_game()
 	await get_tree().process_frame
+	# 首次抽牌（弃牌堆仍空）也能点弃牌堆弃大牌/用能力；空堆显示虚线空位。
+	_check("2D 抽牌后空弃牌堆可点", not main_node.discard_button.disabled)
+	var dashed = main_node.discard_button.get_node_or_null("DiscardDashed")
+	_check("2D 空弃牌堆显示虚线空位", dashed != null and dashed.visible)
 	anim.animate_replace(1, 1, {"rank": "8", "suit": "♠", "value": 8}, {"rank": "10", "suit": "♠", "value": 10})
 	_check("replace 标记 A slot1", main_node.is_anim_slot(1, 1))
 	await get_tree().create_timer(2.0).timeout

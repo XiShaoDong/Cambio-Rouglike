@@ -60,6 +60,7 @@ enum RejectCode {
 	PROTECTED,
 	SHOP_REFRESH_UNAVAILABLE,
 	INVALID_SETTING,
+	INSUFFICIENT_REDUCTION,  # 减分未达按铃门槛
 }
 
 var phase: Phase = Phase.LOBBY
@@ -78,6 +79,8 @@ var q_context: Dictionary = {}
 var initial_confirmed: Dictionary = {}
 var final_queue: Array[int] = []
 var kong_caller := -1  # Kongbaya 喊出者 seat；-1 = 未喊（不能用 0，房主座位是 0）
+## 每局「减分」：{seat: int} 操作驱动的公开计分（自贴/贴他人/换牌），只增不减，每局重置。
+var player_reduction := {}
 var kong_called_first_turn := false
 var slap_rank := ""
 var slap_open := false
@@ -88,6 +91,8 @@ var debug_duel := false
 ## 开发测试模式（仅房主 T 面板）：强制本局效果 / 给对应效果准备固定牌堆。
 var dev_test_mode := false
 var dev_test_effect := ""
+## 减分按铃门槛开关（默认开）。旧测试置 false 以聚焦其它逻辑（同 turn_effect_rules_enabled 模式）。
+var reduction_gate_enabled := true
 var last_result: Dictionary = {}
 var event_log: Array[String] = []
 var run_state: Dictionary = KongRules.new_default_run()
@@ -222,6 +227,7 @@ func _reset_match() -> void:
 	final_queue.clear()
 	kong_caller = -1
 	kong_called_first_turn = false
+	player_reduction.clear()
 	slap_rank = ""
 	slap_open = false
 	slap_exchange.clear()
@@ -319,6 +325,24 @@ func _check_action_id(sender: int, action_id: String) -> bool:
 		seen.pop_front()
 	action_history[sender] = seen
 	return true
+
+## 减分累加（只增不减，<0 忽略）。
+func _add_reduction(seat: int, amount: int) -> void:
+	if amount <= 0:
+		return
+	player_reduction[seat] = int(player_reduction.get(seat, 0)) + amount
+
+## 贴牌成功记分：自贴 +3 / 贴他人 +6。
+func _award_slap_reduction(sender: int, target_player: int) -> void:
+	_add_reduction(sender, ReductionSystem.slap_points(target_player == sender))
+
+## 换牌记分：仅当新牌比旧牌更小（真正降分）时，加「旧 − 新」。
+func _award_replace_reduction(sender: int, outgoing_card_id: String, incoming_card_id: String) -> void:
+	if not cards.has(outgoing_card_id) or not cards.has(incoming_card_id):
+		return
+	var old_v := int(cards[outgoing_card_id].get("value", 0))
+	var new_v := int(cards[incoming_card_id].get("value", 0))
+	_add_reduction(sender, ReductionSystem.replace_points(old_v, new_v))
 
 func _reject(seat: int, code: int, action_id := "") -> void:
 	var message := _reject_code_message(code)
@@ -639,6 +663,7 @@ func _deal_new_match() -> void:
 	final_queue.clear()
 	kong_caller = -1
 	kong_called_first_turn = false
+	player_reduction.clear()
 	slap_rank = ""
 	slap_open = false
 	slap_exchange.clear()
@@ -1001,6 +1026,7 @@ func _server_replace(sender: int, slot: int, action_id := "") -> void:
 		return
 	var incoming: String = pending_draw.card_id
 	var outgoing: String = players[sender].cards[slot]
+	_award_replace_reduction(sender, outgoing, incoming)
 	players[sender].cards[slot] = incoming
 	pending_draw.clear()
 	_discard(outgoing)

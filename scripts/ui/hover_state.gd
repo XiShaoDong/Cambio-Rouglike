@@ -27,6 +27,31 @@ static func _protected(state: Dictionary, seat: int, slot: int) -> bool:
 static func _ability_result(valid: bool, title: String, body: String, note: String) -> Dictionary:
 	return _result(VALID if valid else INVALID, title, body, note)
 
+static func _draw_disabled_reason(state: Dictionary) -> String:
+	if ActionModel.settle_pending(state):
+		return "结算贴牌窗口进行中，暂时不能抽牌。"
+	var phase := int(state.get("phase", 0))
+	if phase != PHASE_TURN_DRAW:
+		return "现在不是抽牌阶段。"
+	if int(state.get("viewer_id", -1)) != int(state.get("current_player", -2)):
+		return "还没轮到你抽牌。"
+	return "现在不能抽牌。"
+
+static func _kongbaya_disabled_reason(state: Dictionary) -> String:
+	if int(state.get("kong_caller", -1)) != -1:
+		return "本局 Kongbaya 已经被喊出。"
+	if ActionModel.settle_pending(state):
+		return "结算贴牌窗口进行中，不能触发 Kongbaya。"
+	var phase := int(state.get("phase", 0))
+	if phase != PHASE_TURN_DRAW:
+		return "现在不是抽牌阶段。"
+	if int(state.get("viewer_id", -1)) != int(state.get("current_player", -2)):
+		return "还没轮到你抽牌。"
+	if not ActionModel.can_ring_reduction(state):
+		return "减分不足：达到 %d 才能按铃（当前 %d）。继续贴牌 / 换牌积累。" % [
+			int(state.get("reduction_threshold", 8)), ActionModel._viewer_reduction(state)]
+	return "现在不能触发 Kongbaya。"
+
 static func resolve(state: Dictionary, action_mode: String, pick: Dictionary, _card: Dictionary = {}) -> Dictionary:
 	if state.is_empty() or pick.is_empty():
 		return {}
@@ -37,8 +62,15 @@ static func resolve(state: Dictionary, action_mode: String, pick: Dictionary, _c
 
 	if kind == "deck":
 		if ActionModel.draw_available(state):
-			return _result(ACTION, "抽取一张卡牌", "点击抽牌堆抽一张牌。")
-		return {}
+			return _result(ACTION, "抽牌堆（可触发）", "点击抽牌堆抽一张牌。", "可触发")
+		return _result(INVALID, "抽牌堆（不可触发）", _draw_disabled_reason(state), "不可触发")
+
+	if kind == "hud" and str(pick.get("action", "")) == "kongbaya":
+		if ActionModel.kongbaya_available(state):
+			return _result(ACTION, "Kongbaya（可触发）",
+				"点击铃铛宣布 Kongbaya，跳过摸牌并进入决胜回合。（减分 %d/%d）" % [
+					ActionModel._viewer_reduction(state), int(state.get("reduction_threshold", 8))], "可触发")
+		return _result(INVALID, "Kongbaya（不可触发）", _kongbaya_disabled_reason(state), "不可触发")
 
 	if kind == "discard":
 		# 当前玩家抽牌后：弃牌堆是“用能力/弃掉大牌”的动作目标，信息跟随当前大牌。
@@ -47,21 +79,22 @@ static func resolve(state: Dictionary, action_mode: String, pick: Dictionary, _c
 			var source := str(pending.get("source", "draw"))
 			var rank := str(pending.get("rank", ""))
 			if source == "discard":
-				return _result(WARNING, "注意", "这张牌来自弃牌堆，无法发动牌面能力。", "仍可弃掉这张牌。")
+				return _result(WARNING, "弃牌", "这张牌来自弃牌堆，无法发动牌面能力。", "仍可弃掉这张牌。")
 			if not rank.is_empty():
 				var body := CardAbilityText.text(rank, "draw")
 				var granted := str(pending.get("granted_ability", ""))
 				if not granted.is_empty():
 					body += "\n饰品赋予：可查看一张牌"
 				var can_use := not granted.is_empty() or KongRules.has_ability(rank)
-				return _result(ACTION, "触发能力", body,
-					"点击弃牌堆以触发能力" if can_use else "点击弃牌堆弃掉抽到的牌")
+				var title := "弃牌 / 触发能力" if can_use else "弃牌"
+				return _result(ACTION, title, body,
+					"点击弃牌堆弃掉这张牌，或触发能力。" if can_use else "点击弃牌堆弃掉抽到的牌。")
 		# 抽牌阶段：弃牌顶可拿，但只用于交换，不能触发能力。
-		if phase == PHASE_TURN_DRAW and viewer == current \
-				and not (state.get("discard", {}) as Dictionary).is_empty():
-			return _result(WARNING, "注意",
-				"抽取弃牌堆的牌只用于交换，无法使用其能力。",
-				"仍可取走此牌用于替换。")
+		if ActionModel.discard_take_available(state):
+			return _result(ACTION, "取弃牌堆顶",
+				"点击弃牌堆取走顶牌，用于替换手牌。", "只用于替换，不触发能力。")
+		if (state.get("discard", {}) as Dictionary).is_empty():
+			return _result(INVALID, "弃牌堆（空）", "当前弃牌堆是空的。", "不可触发")
 		return {}
 
 	if kind != "slot":

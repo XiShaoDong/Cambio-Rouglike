@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" width="1440" height="900">
+<title>回合标识与头顶面板结合方案（三角+看牌 / 圆点）</title>
+<defs>
+  <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#232b3c" stop-opacity="0.94"/><stop offset="1" stop-color="#161c28" stop-opacity="0.94"/></linearGradient>
+  <filter id="glowBlue" x="-60%" y="-60%" width="220%" height="220%"><feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#4C6FFF" flood-opacity="0.85"/></filter>
+  <filter id="glowAmber" x="-60%" y="-60%" width="220%" height="220%"><feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#E8B86D" flood-opacity="0.9"/></filter>
+</defs>
+<rect width="1440" height="900" fill="#151821"/>
+<text x="44" y="42" font-family="PingFang SC,system-ui,sans-serif" font-size="20" font-weight="700" fill="#F1F3F9">回合标识怎么融进头顶面板</text>
+<text x="44" y="68" font-family="PingFang SC,system-ui,sans-serif" font-size="13" fill="#909AAD">现状是"悬浮红三角 + 看牌文字 + 右上彩点"三件分离物；且彩点=我稿里加的玩家色标记（实机没有），与外框回合色重复。</text>
+
+<!-- ================= 现状 ================= -->
+<text x="44" y="112" font-family="PingFang SC,system-ui,sans-serif" font-size="16" font-weight="700" fill="#A3ADC0">现状（分离，冗余）</text>
+<g transform="translate(70,140)">
+  <!-- 看牌 -->
+  <text x="138" y="0" font-family="PingFang SC,system-ui,sans-serif" font-size="22" fill="#ffffff" text-anchor="middle">看牌</text>
+  <!-- 红倒三角 -->
+  <polygon points="118,18 158,18 138,46" fill="#EB2626" stroke="#050505" stroke-width="4"/>
+  <!-- 面板 -->
+  <rect x="0" y="72" width="276" height="104" rx="12" fill="url(#glass)" stroke="#4A5368" stroke-width="1.4"/>
+  <text x="18" y="104" font-family="PingFang SC,system-ui,sans-serif" font-size="19" font-weight="700" fill="#F1F3F9">阿岚</text>
+  <circle cx="258" cy="98" r="4.5" fill="#4C6FFF"/>
+  <g transform="translate(18,124)" fill="#C94F61"><circle cx="6.4" cy="8.9" r="6.24"/><circle cx="17.6" cy="8.9" r="6.24"/><polygon points="0,11.3 24,11.3 12,23.9"/></g>
+  <text x="48" y="142" font-family="PingFang SC,system-ui,sans-serif" font-size="15" fill="#F1F3F9">2</text>
+  <g transform="translate(92,124)" fill="none" stroke="#E8B86D" stroke-width="2.2"><circle cx="12" cy="12" r="10.4"/><rect x="7.2" y="7.2" width="9.6" height="9.6"/></g>
+  <text x="120" y="142" font-family="PingFang SC,system-ui,sans-serif" font-size="15" fill="#F1F3F9">120</text>
+  <g transform="translate(204,136)"><circle r="12" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="3.2"/><path d="M 0 -12 A 12 12 0 0 1 8.49 8.49" fill="none" stroke="#6FD3FF" stroke-width="3.2" stroke-linecap="round"/></g>
+  <text x="222" y="142" font-family="PingFang SC,system-ui,sans-serif" font-size="14" fill="#6FD3FF" font-weight="700">3/8</text>
+</g>
+<g transform="translate(400,158)" font-family="PingFang SC,system-ui,sans-serif" font-size="13" fill="#909AAD">
+  <text y="0" fill="#EB2626">✕ 红色三角与"外框回合色"语义重复</text>
+  <text y="24">✕ "看牌"飘在别人头上，含义不明</text>
+  <text y="48">✕ 右上彩点 = 玩家色标记（与身体色/外框重复）</text>
+  <text y="72">✕ 三件分离小元素，视觉碎</text>
+</g>
+
+<!-- ================= 方案 A（推荐）================= -->
+<text x="44" y="330" font-family="PingFang SC,system-ui,sans-serif" font-size="16" font-weight="700" fill="#4C6FFF">方案 A（推荐）· 外框发光 + 面板内「▲ 看牌」实心胶囊（删三角/彩点）</text>
+<g transform="translate(70,360)">
+  <g filter="url(#glowBlue)"><rect x="0" y="0" width="276" height="104" rx="12" fill="url(#glass)" stroke="#4C6FFF" stroke-width="2.5"/></g>
+  <!-- 名字 + 回合胶囊 -->
+  <text x="18" y="32" font-family="PingFang SC,system-ui,sans-serif" font-size="19" font-weight="700" fill="#F1F3F9">阿岚</text>
+  <g transform="translate(76,13)" filter="url(#glowBlue)">
+    <rect x="0" y="0" width="110" height="26" rx="13" fill="#4C6FFF" stroke="#AFC0FF" stroke-width="1.4"/>
+    <polygon points="12,9 24,9 18,18" fill="#ffffff"/>
+    <text x="32" y="18" font-family="PingFang SC,system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="700">看牌</text>
+  </g>
+  <g transform="translate(18,52)" fill="#C94F61"><circle cx="6.4" cy="8.9" r="6.24"/><circle cx="17.6" cy="8.9" r="6.24"/><polygon points="0,11.3 24,11.3 12,23.9"/></g>
+  <text x="48" y="70" font-family="PingFang SC,system-ui,sans-serif" font-size="15" fill="#F1F3F9">2</text>
+  <g transform="translate(92,52)" fill="none" stroke="#E8B86D" stroke-width="2.2"><circle cx="12" cy="12" r="10.4"/><rect x="7.2" y="7.2" width="9.6" height="9.6"/></g>
+  <text x="120" y="70" font-family="PingFang SC,system-ui,sans-serif" font-size="15" fill="#F1F3F9">120</text>
+  <g transform="translate(204,64)"><circle r="12" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="3.2"/><path d="M 0 -12 A 12 12 0 0 1 8.49 8.49" fill="none" stroke="#6FD3FF" stroke-width="3.2" stroke-linecap="round"/></g>
+  <text x="222" y="70" font-family="PingFang SC,system-ui,sans-serif" font-size="14" fill="#6FD3FF" font-weight="700">3/8</text>
+</g>
+<g transform="translate(400,378)" font-family="PingFang SC,system-ui,sans-serif" font-size="13" fill="#A3ADC0">
+  <text y="0" fill="#87d9a1">✓ 外框发光=当前回合，胶囊=文字强化</text>
+  <text y="24">✓ 三角缩成胶囊里的图标，语义变"回合"不再"看牌"</text>
+  <text y="48">✓ 删彩点，面板更干净</text>
+</g>
+
+<!-- 非当前回合（对照：无胶囊、中性边框） -->
+<g transform="translate(70,500)">
+  <rect x="0" y="0" width="276" height="104" rx="12" fill="url(#glass)" stroke="#4A5368" stroke-width="1.4"/>
+  <text x="18" y="32" font-family="PingFang SC,system-ui,sans-serif" font-size="19" font-weight="700" fill="#F1F3F9">Kong</text>
+  <g transform="translate(18,52)" fill="#C94F61"><circle cx="6.4" cy="8.9" r="6.24"/><circle cx="17.6" cy="8.9" r="6.24"/><polygon points="0,11.3 24,11.3 12,23.9"/></g>
+  <text x="48" y="70" font-family="PingFang SC,system-ui,sans-serif" font-size="15" fill="#F1F3F9">1</text>
+  <g transform="translate(92,52)" fill="none" stroke="#E8B86D" stroke-width="2.2"><circle cx="12" cy="12" r="10.4"/><rect x="7.2" y="7.2" width="9.6" height="9.6"/></g>
+  <text x="120" y="70" font-family="PingFang SC,system-ui,sans-serif" font-size="15" fill="#F1F3F9">80</text>
+  <g transform="translate(204,64)"><circle r="12" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="3.2"/><path d="M 0 -12 A 12 12 0 1 1 -12 0" fill="none" stroke="#6FD3FF" stroke-width="3.2" stroke-linecap="round"/></g>
+  <text x="222" y="70" font-family="PingFang SC,system-ui,sans-serif" font-size="14" fill="#6FD3FF" font-weight="700">6/8</text>
+</g>
+<text x="400" y="540" font-family="PingFang SC,system-ui,sans-serif" font-size="13" fill="#909AAD">非当前回合：中性边框、无胶囊、无彩点。</text>
+
+<!-- ================= 方案 B ================= -->
+<text x="760" y="330" font-family="PingFang SC,system-ui,sans-serif" font-size="16" font-weight="700" fill="#E8B86D">方案 B · 保留三角：做成"贴顶边的小尾巴"（玩家色）+ 文字并入名字行</text>
+<g transform="translate(790,360)">
+  <!-- 顶部小三角尾巴（玩家色） -->
+  <polygon points="120,0 156,0 138,-18" fill="#E8B86D" stroke="#0b0f16" stroke-opacity="0.4" stroke-width="1.5"/>
+  <g filter="url(#glowAmber)"><rect x="0" y="0" width="276" height="104" rx="12" fill="url(#glass)" stroke="#E8B86D" stroke-width="2.5"/></g>
+  <text x="18" y="32" font-family="PingFang SC,system-ui,sans-serif" font-size="19" font-weight="700" fill="#F1F3F9">Kong</text>
+  <text x="76" y="32" font-family="PingFang SC,system-ui,sans-serif" font-size="13" fill="#E8B86D" font-weight="700">· 回合</text>
+  <g transform="translate(18,52)" fill="#C94F61"><circle cx="6.4" cy="8.9" r="6.24"/><circle cx="17.6" cy="8.9" r="6.24"/><polygon points="0,11.3 24,11.3 12,23.9"/></g>
+  <text x="48" y="70" font-family="PingFang SC,system-ui,sans-serif" font-size="15" fill="#F1F3F9">1</text>
+  <g transform="translate(92,52)" fill="none" stroke="#E8B86D" stroke-width="2.2"><circle cx="12" cy="12" r="10.4"/><rect x="7.2" y="7.2" width="9.6" height="9.6"/></g>
+  <text x="120" y="70" font-family="PingFang SC,system-ui,sans-serif" font-size="15" fill="#F1F3F9">80</text>
+  <g transform="translate(204,64)"><circle r="12" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="3.2"/><path d="M 0 -12 A 12 12 0 1 1 -12 0" fill="none" stroke="#6FD3FF" stroke-width="3.2" stroke-linecap="round"/></g>
+  <text x="222" y="70" font-family="PingFang SC,system-ui,sans-serif" font-size="14" fill="#6FD3FF" font-weight="700">6/8</text>
+</g>
+<g transform="translate(1120,378)" font-family="PingFang SC,system-ui,sans-serif" font-size="13" fill="#A3ADC0">
+  <text y="0">✓ 三角没丢，但"长"在面板顶边（气泡尾巴）</text>
+  <text y="24">✓ 颜色=玩家色，去掉红色独立件</text>
+  <text y="48">· 比 A 多一个视觉符号，略花</text>
+</g>
+
+<text x="44" y="880" font-family="PingFang SC,system-ui,sans-serif" font-size="12" fill="#909AAD">我的推荐：方案 A（外框发光 + 面板内「▲ 回合」胶囊，删红三角/看牌/彩点）。这样"谁在行动"只用一套语言表达，最干净。你选 A 或 B，我就据此改。</text>
+</svg>

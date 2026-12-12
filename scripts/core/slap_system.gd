@@ -178,6 +178,7 @@ static func _duel_position(elapsed_ms: float, duration_ms: int) -> float:
 ## 规则微调：贴他人时在进 SLAP_EXCHANGE 之际就把被贴的牌丢进弃牌堆（动画与状态一致），
 ## 交换阶段只把行动者的牌补进已清空的对方槽位。
 func _resolve_correct_slap(sender: int, target_player: int, slot: int, target_card: String) -> void:
+	game._award_slap_reduction(sender, target_player)
 	if target_player == sender:
 		game.players[sender].cards[slot] = ""
 		game._push_discard(target_card)

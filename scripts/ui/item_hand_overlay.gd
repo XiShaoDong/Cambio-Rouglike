@@ -5,10 +5,12 @@ extends Control
 
 signal target_changed(seat: int)
 
-const CARD_SIZE := Vector2(110, 154)
+const CARD_SIZE := Vector2(100, 140)
 const HAND_W := 520.0
 const HAND_H := 300.0
-const FAN_CENTER_LIFT := 200.0
+const FAN_CENTER_LIFT := 170.0
+const FAN_X_OFFSET := -90.0
+const HAND_X_OFFSET := -110.0
 const DESC_W := 460.0
 
 var hand_art_scene: PackedScene = preload("res://scenes/ui/item_arm_hand_3d.tscn")
@@ -199,6 +201,7 @@ func set_cards(ids: Array) -> void:
 		view.pivot_offset = CARD_SIZE * 0.5
 		view.setup(ItemCards.def_by_id(id))
 		_cards_layer.add_child(view)
+		view.set_card_size(CARD_SIZE)
 		_card_views.append(view)
 	_update_selection()
 
@@ -328,12 +331,12 @@ func _update_target_label() -> void:
 func _layout() -> void:
 	if not _built:
 		return
-	var center := Vector2(size.x * 0.5, size.y - FAN_CENTER_LIFT)
+	var center := Vector2(size.x * 0.5 + FAN_X_OFFSET, size.y - FAN_CENTER_LIFT)
 	if _hand_art != null:
-		_hand_art.setup(Rect2(Vector2(size.x * 0.5 - HAND_W * 0.5, size.y - HAND_H), Vector2(HAND_W, HAND_H)))
-	var layout := ItemHandMath.fan_layout(model.count(), CARD_SIZE, center, 18.0, 92.0, model.selected, 30.0)
+		_hand_art.setup(Rect2(Vector2(size.x * 0.5 - HAND_W * 0.5 + HAND_X_OFFSET, size.y - HAND_H), Vector2(HAND_W, HAND_H)))
+	var layout := ItemHandMath.fan_layout(model.count(), CARD_SIZE, center, 18.0, 84.0, model.selected, 30.0)
 	# A/D 提示用**基线扇形**（不带选中抬升）的端点位置 —— 不随左右卡被选中而跳
-	var base_layout := ItemHandMath.fan_layout(model.count(), CARD_SIZE, center, 18.0, 92.0, -1, 30.0)
+	var base_layout := ItemHandMath.fan_layout(model.count(), CARD_SIZE, center, 18.0, 84.0, -1, 30.0)
 	for i in layout.size():
 		var item: Dictionary = layout[i]
 		var view: ItemCardView = _card_views[i]

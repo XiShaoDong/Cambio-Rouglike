@@ -20,7 +20,7 @@ func _check(name: String, ok: bool) -> void:
 func _run() -> void:
 	var q_ready := {"phase": 4, "viewer_id": 0, "current_player": 0, "q_decision": {"own_viewed": true}}
 	var q_acts := ActionModel.conditional_actions(q_ready)
-	_check("Q 两按钮", q_acts.size() == 2 and q_acts[0].action == ActionModel.Q_KEEP and q_acts[1].action == ActionModel.Q_EXCHANGE)
+	_check("Q 两按钮（肯定在左）", q_acts.size() == 2 and q_acts[0].action == ActionModel.Q_EXCHANGE and q_acts[1].action == ActionModel.Q_KEEP)
 	_check("Q 未看自己牌无按钮", ActionModel.conditional_actions({"phase": 4, "viewer_id": 0, "current_player": 0, "q_decision": {"own_viewed": false}}).is_empty())
 	_check("非当前玩家无动作", ActionModel.conditional_actions({"phase": 4, "viewer_id": 1, "current_player": 0, "q_decision": {"own_viewed": true}}).is_empty())
 	var j_state := {"phase": 3, "viewer_id": 1, "current_player": 1, "pending": {"rank": "JOKER"}, "players": [{"id": 1, "relics": [Relics.JOKER_TRANSFORM_ID]}]}
@@ -32,10 +32,10 @@ func _run() -> void:
 	# J 交换：与 Q 同款确认按钮，多"选两张牌"步骤（交换仅在两张已选时可用）
 	var jt := {"phase": 3, "viewer_id": 0, "current_player": 0, "pending": {"rank": "J"}}
 	var j_sel := ActionModel.conditional_actions(jt, {"action_mode": "jack_target", "selected_their_slot": -1, "selected_own_slot": -1})
-	_check("J 选择中出现交换/不交换", j_sel.size() == 2 and j_sel[0].action == ActionModel.J_KEEP and j_sel[1].action == ActionModel.J_EXCHANGE)
-	_check("J 未选齐时交换禁用", not bool(j_sel[1].enabled))
+	_check("J 选择中出现交换/不交换（肯定在左）", j_sel.size() == 2 and j_sel[0].action == ActionModel.J_EXCHANGE and j_sel[1].action == ActionModel.J_KEEP)
+	_check("J 未选齐时交换禁用", not bool(j_sel[0].enabled))
 	var j_both := ActionModel.conditional_actions(jt, {"action_mode": "jack_ready", "selected_their_slot": 1, "selected_own_slot": 0})
-	_check("J 两张已选交换启用", bool(j_both[1].enabled))
+	_check("J 两张已选交换启用", bool(j_both[0].enabled))
 	_check("J 非 jack 模式无按钮", ActionModel.conditional_actions(jt, {"action_mode": "replace"}).is_empty())
 	_check("J 非当前玩家无按钮", ActionModel.conditional_actions({"phase": 3, "viewer_id": 1, "current_player": 0}, {"action_mode": "jack_ready", "selected_their_slot": 0, "selected_own_slot": 0}).is_empty())
 	_check("抽牌堆可抽（TURN_DRAW 当前）", ActionModel.draw_available({"phase": 2, "viewer_id": 0, "current_player": 0}))

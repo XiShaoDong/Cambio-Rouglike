@@ -175,7 +175,9 @@ func render(state: Dictionary) -> void:
 	if phase == PHASE_TURN_DRAW:
 		main._highlight(main.deck_button, can_take)
 	var discard: Dictionary = state.discard
-	var discard_available := can_take and not discard.is_empty()
+	# 抽牌后弃牌堆也是「弃掉大牌 / 用能力」的动作目标（与 3D 一致）。
+	var discard_available := (can_take and not discard.is_empty()) \
+		or ActionModel.pending_discard_available(state)
 	_update_discard_button(discard, discard_available)
 	# 结算贴牌窗口（把末超限/最终轮）：两堆锁死并画红色虚线框（等待 slap close）
 	var locked_dash := ActionModel.settle_pending(state) and phase == PHASE_TURN_DRAW
@@ -204,6 +206,8 @@ func _set_locked_dash(node: Control, on: bool) -> void:
 func _update_discard_button(discard: Dictionary, available: bool) -> void:	# 弃牌堆动画中：延迟显示（落位后才更新）
 	if main._discard_anim_lock:
 		return
+	# 先应用可用性；本地能力显示分支会提前 return。
+	main.discard_button.disabled = not available
 	# 能力弃牌本地显示：立即在弃牌堆顶部显示弃掉的牌，服务器确认后清除并改由服务器状态
 	if not main._discard_local_display.is_empty():
 		var local: Dictionary = main._discard_local_display
@@ -212,9 +216,10 @@ func _update_discard_button(discard: Dictionary, available: bool) -> void:	# 弃
 			main._discard_local_display = {}
 		else:
 			main.discard_button.setup(local)
+			if main.discard_button.has_node("DiscardDashed"):
+				main.discard_button.get_node("DiscardDashed").visible = false
 			main._highlight(main.discard_button, available)
 			return
-	main.discard_button.disabled = not available
 	if main.discard_button is CardView:
 		main.discard_button.setup(discard)
 		if discard.is_empty():

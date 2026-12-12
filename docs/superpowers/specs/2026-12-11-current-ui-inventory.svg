@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1360" width="1600" height="1360">
+<title>KONG 当前实机 UI 罗列（dark-1）· 头顶面板 / 角落 HUD / 铃铛环 / 颜色对照</title>
+<style>
+text{font-family:"PingFang SC","Noto Sans SC","Helvetica Neue",system-ui,sans-serif;fill:#F1F3F9}
+.mut{fill:#909AAD}.sec{fill:#A3ADC0}.mono{font-variant-numeric:tabular-nums}
+.small{font-size:13px}.mid{font-size:15px}.h{font-size:19px;font-weight:700}
+</style>
+<rect width="1600" height="1360" fill="#151821"/>
+<text x="48" y="46" class="h">KONG 当前实机 UI 罗列（默认主题 dark-1）</text>
+<text x="48" y="70" class="small mut">照代码照实复刻：PlayerStatPanel（头顶非角落 / 右下角落）/ ReductionRing / 铃铛 DashRing。像素值为设计像素（面板内部 320×120；此处按标注倍率显示）。</text>
+
+<!-- ================= A. 头顶面板（非角落）================= -->
+<text x="48" y="118" class="h">A · 头顶状态面板（3D billboard，非角落样式）</text>
+<text x="48" y="142" class="small mut">底色是硬编码 rgba(219,224,235,0.22) + 黑边 2（不吃主题）· 名字在框上方 28px 居中 · 行内图标 22 / 数字 14 / 间距 12 / 内边距 6 / 圆角 6</text>
+
+<!-- A1 未达门槛 3/8 -->
+<g transform="translate(60,160)">
+  <!-- 名称 -->
+  <text x="333" y="40" font-size="56" text-anchor="middle" fill="#F1F3F9">阿岚</text>
+  <!-- 框 -->
+  <rect x="128" y="64" width="410" height="72" rx="12" fill="#DBE0EB" fill-opacity="0.22" stroke="#000000" stroke-opacity="0.85" stroke-width="4"/>
+  <!-- 生命 -->
+  <g transform="translate(150,84)" fill="#C94F61">
+    <circle cx="11.8" cy="16.4" r="11.44"/><circle cx="32.2" cy="16.4" r="11.44"/><polygon points="0,20.8 44,20.8 22,43.8"/>
+  </g>
+  <text x="204" y="128" font-size="28" fill="#F1F3F9">2</text>
+  <!-- 金币（头顶=accent 靛蓝）-->
+  <g transform="translate(250,84)" fill="none" stroke="#526BDE" stroke-width="4"><circle cx="22" cy="22" r="19"/><rect x="13.4" y="13.4" width="17.2" height="17.2"/></g>
+  <text x="300" y="128" font-size="28" fill="#F1F3F9">120</text>
+  <!-- 减分环（3/8 青色）-->
+  <g transform="translate(438,106)">
+    <circle r="16" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="6"/>
+    <path d="M 0 -16 A 16 16 0 0 1 11.3 11.3" fill="none" stroke="#6FD3FF" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <text x="470" y="128" font-size="28" fill="#6FD3FF" font-weight="700">3/8</text>
+
+  <!-- 标注 -->
+  <g transform="translate(560,80)" font-size="13" class="sec">
+    <text y="0" class="mut">← 30 / 44 间距在此，见右侧数值</text>
+    <text y="24" class="mut">♥ 生命 #C94F61</text>
+    <text y="46" class="mut">◉ 金币 #526BDE（accent，靛蓝）</text>
+    <text y="68" class="mut">◯ 减分环 22px · 3/8 · 青 #6FD3FF</text>
+  </g>
+</g>
+
+<!-- A2 达到门槛 8/8 -->
+<g transform="translate(60,330)">
+  <text x="333" y="40" font-size="56" text-anchor="middle" fill="#F1F3F9">Kong</text>
+  <rect x="128" y="64" width="410" height="72" rx="12" fill="#DBE0EB" fill-opacity="0.22" stroke="#000000" stroke-opacity="0.85" stroke-width="4"/>
+  <g transform="translate(150,84)" fill="#C94F61"><circle cx="11.8" cy="16.4" r="11.44"/><circle cx="32.2" cy="16.4" r="11.44"/><polygon points="0,20.8 44,20.8 22,43.8"/></g>
+  <text x="204" y="128" font-size="28" fill="#F1F3F9">1</text>
+  <g transform="translate(250,84)" fill="none" stroke="#526BDE" stroke-width="4"><circle cx="22" cy="22" r="19"/><rect x="13.4" y="13.4" width="17.2" height="17.2"/></g>
+  <text x="300" y="128" font-size="28" fill="#F1F3F9">80</text>
+  <!-- 满环 金色 -->
+  <g transform="translate(438,106)">
+    <circle r="16" fill="none" stroke="#E8B86D" stroke-width="6"/>
+  </g>
+  <!-- n/8 满：头顶面板=accent 靛蓝（注意，不是金色） -->
+  <text x="470" y="128" font-size="28" fill="#526BDE" font-weight="700">8/8</text>
+  <g transform="translate(560,80)" font-size="13" class="sec">
+    <text y="0" fill="#E8B86D">满 8：环 → 金 #E8B86D</text>
+    <text y="24" fill="#526BDE">n/8 文字 → accent 靛蓝 #526BDE（头顶）</text>
+    <text y="46" class="mut">金色环 + 靛蓝数字，二者不同色 → 观感割裂</text>
+  </g>
+</g>
+
+<!-- ================= B. 右下角自身 HUD（角落样式）================= -->
+<text x="48" y="540" class="h">B · 右下角自身 HUD（corner 样式 · 玻璃底，吃主题）</text>
+<text x="48" y="564" class="small mut">UIStyle.panel(radius 12, pad h12 v8, 阴影) · 底 hud_surface #1E2330@.82 · 边 #4A5368 1px · 图标 20 / 数字 18 · 无名字</text>
+<g transform="translate(60,584)">
+  <rect x="0" y="0" width="420" height="104" rx="24" fill="#1E2330" fill-opacity="0.82" stroke="#4A5368" stroke-width="3"/>
+  <!-- 生命 -->
+  <g transform="translate(28,34)" fill="#C94F61"><circle cx="10.7" cy="14.9" r="10.4"/><circle cx="29.3" cy="14.9" r="10.4"/><polygon points="0,18.9 40,18.9 20,39.8"/></g>
+  <text x="78" y="70" font-size="36" fill="#F1F3F9">2</text>
+  <!-- 金币（角落=currency 金色）-->
+  <g transform="translate(140,34)" fill="none" stroke="#E8B86D" stroke-width="3.5"><circle cx="20" cy="20" r="17"/><rect x="12" y="12" width="16" height="16"/></g>
+  <text x="188" y="70" font-size="36" fill="#F1F3F9">80</text>
+  <!-- 减分环 6/8 青 -->
+  <g transform="translate(300,54)">
+    <circle r="15" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="5.5"/>
+    <path d="M 0 -15 A 15 15 0 1 1 -15 0" fill="none" stroke="#6FD3FF" stroke-width="5.5" stroke-linecap="round"/>
+  </g>
+  <text x="330" y="68" font-size="34" fill="#6FD3FF" font-weight="700">6/8</text>
+</g>
+<text x="520" y="650" font-size="13" class="mut">角落金币才是金色 #E8B86D；头顶是靛蓝 #526BDE → 同一信息两种颜色。</text>
+
+<!-- ================= C. 铃铛虚线环三态 ================= -->
+<text x="48" y="760" class="h">C · 铃铛 DashRing（24 段，贴桌面）</text>
+<text x="48" y="784" class="small mut">点亮段 = round(24 × 减分/8)；未亮暗红 #FF5757@.30；进行中青 #6FD3FF；满但非己=琥珀 #E8B86D；轮到且满=绿 (0.5,0.95,0.55)</text>
+<g transform="translate(80,820)">
+  <!-- 5/8 partial -->
+  <g transform="translate(60,60)">
+    <circle r="54" fill="none" stroke="#FF5757" stroke-opacity="0.30" stroke-width="10" stroke-dasharray="7 6.6"/>
+    <path d="M 0 -54 A 54 54 0 1 1 -38.2 38.2" fill="none" stroke="#6FD3FF" stroke-width="10" stroke-linecap="round"/>
+    <text x="0" y="86" font-size="14" fill="#A3ADC0" text-anchor="middle">5/8 进行中（青）</text>
+  </g>
+  <!-- 8/8 full not-turn -->
+  <g transform="translate(280,60)">
+    <circle r="54" fill="none" stroke="#E8B86D" stroke-width="10"/>
+    <text x="0" y="86" font-size="14" fill="#E8B86D" text-anchor="middle">8/8 满但非己（琥珀）</text>
+  </g>
+  <!-- 8/8 your turn -->
+  <g transform="translate(540,60)">
+    <circle r="54" fill="none" stroke="#80F28C" stroke-width="10"/>
+    <text x="0" y="86" font-size="14" fill="#80F28C" text-anchor="middle">8/8 轮到你（绿·可按铃）</text>
+  </g>
+</g>
+
+<!-- ================= D. 颜色对照表 ================= -->
+<text x="48" y="1050" class="h">D · 实际用色（对比 SVG 提案，标出差异）</text>
+<g transform="translate(48,1072)" font-size="15">
+  <!-- header -->
+  <text x="0" y="0" class="mut">元素</text>
+  <text x="300" y="0" class="mut">实机颜色 / 来源</text>
+  <text x="900" y="0" class="mut">SVG 提案</text>
+  <!-- rows -->
+  <g class="sec">
+    <rect x="0" y="18" width="34" height="20" rx="4" fill="#DBE0EB" fill-opacity="0.22" stroke="#000" stroke-opacity="0.85" stroke-width="2"/>
+    <text x="48" y="35">头顶面板底</text>
+    <text x="300" y="35" class="mut">rgba(219,224,235,0.22) + 黑边 2（硬编码，不吃主题）</text>
+    <text x="900" y="35" class="mut">玻璃 #1E2330@.92（全息） — 不同</text>
+
+    <rect x="0" y="48" width="34" height="20" rx="4" fill="#1E2330" fill-opacity="0.82" stroke="#4A5368" stroke-width="1"/>
+    <text x="48" y="65">角落面板底</text>
+    <text x="300" y="65" class="mut">hud_surface #1E2330@.82 + 边 #4A5368（UIStyle.panel）</text>
+    <text x="900" y="65" class="mut">同行，基本一致</text>
+
+    <circle cx="10" cy="92" r="9" fill="#C94F61"/>
+    <text x="48" y="97">生命</text>
+    <text x="300" y="97" class="mut">danger #C94F61</text>
+    <text x="900" y="97" class="mut">一致</text>
+
+    <circle cx="10" cy="124" r="9" fill="none" stroke="#526BDE" stroke-width="3"/><rect x="6" y="120" width="8" height="8" fill="none" stroke="#526BDE" stroke-width="3"/>
+    <text x="48" y="129">金币 · 头顶</text>
+    <text x="300" y="129" fill="#526BDE">accent #526BDE（靛蓝）</text>
+    <text x="900" y="129" class="mut">提案金色 #E8B86D — 不同</text>
+
+    <circle cx="10" cy="156" r="9" fill="none" stroke="#E8B86D" stroke-width="3"/><rect x="6" y="152" width="8" height="8" fill="none" stroke="#E8B86D" stroke-width="3"/>
+    <text x="48" y="161">金币 · 角落</text>
+    <text x="300" y="161" fill="#E8B86D">currency #E8B86D（金）</text>
+    <text x="900" y="161" class="mut">一致</text>
+
+    <circle cx="10" cy="188" r="9" fill="none" stroke="#6FD3FF" stroke-width="3"/>
+    <text x="48" y="193">减分环 · 未满</text>
+    <text x="300" y="193" fill="#6FD3FF">#6FD3FF（青）· 满时 #E8B86D（金）</text>
+    <text x="900" y="193" class="mut">一致</text>
+
+    <text x="48" y="225">n/8 满时</text>
+    <text x="300" y="225" class="mut">头顶 → accent #526BDE；角落 → currency #E8B86D</text>
+    <text x="900" y="225" class="mut">提案一律金色 — 头顶不同</text>
+
+    <text x="48" y="257">文字</text>
+    <text x="300" y="257" class="mut">text_primary #F1F3F9</text>
+    <text x="900" y="257" class="mut">一致</text>
+  </g>
+</g>
+
+<text x="48" y="1340" class="small mut">注：本图按代码照实复刻，非最终设计。你指出要改的点（边距 / 圆环大小 / 配色 / 布局 / 直观性），我据此再出下一版 SVG 与实现。</text>
+</svg>

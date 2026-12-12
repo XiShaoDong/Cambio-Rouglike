@@ -1,0 +1,239 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+<title>KONG 3D 对局 · 记分器实景（减分环）</title>
+<defs>
+  <radialGradient id="bg" cx="50%" cy="38%" r="72%">
+    <stop offset="0" stop-color="#1a2130"/><stop offset="0.55" stop-color="#0f141d"/><stop offset="1" stop-color="#070a0f"/>
+  </radialGradient>
+  <radialGradient id="spot" cx="50%" cy="52%" r="46%">
+    <stop offset="0" stop-color="#2a3550" stop-opacity="0.55"/><stop offset="1" stop-color="#2a3550" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="rimGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#3a2f24"/><stop offset="0.5" stop-color="#241c15"/><stop offset="1" stop-color="#120e0a"/>
+  </linearGradient>
+  <radialGradient id="feltGrad" cx="50%" cy="42%" r="62%">
+    <stop offset="0" stop-color="#1e4a44"/><stop offset="0.6" stop-color="#153630"/><stop offset="1" stop-color="#0d241f"/>
+  </radialGradient>
+  <linearGradient id="metalGrad" x1="0" y1="0" x2="0.2" y2="1">
+    <stop offset="0" stop-color="#eef3f8"/><stop offset="0.45" stop-color="#b6c1cf"/><stop offset="1" stop-color="#5c6675"/>
+  </linearGradient>
+  <linearGradient id="cardBack" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#2a3550"/><stop offset="0.5" stop-color="#1d2536"/><stop offset="1" stop-color="#141a26"/>
+  </linearGradient>
+  <radialGradient id="goldG" cx="38%" cy="32%" r="72%">
+    <stop offset="0" stop-color="#ffe9a6"/><stop offset="0.45" stop-color="#e8b86d"/><stop offset="1" stop-color="#9c6f2e"/>
+  </radialGradient>
+  <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#232b3c" stop-opacity="0.95"/><stop offset="1" stop-color="#161c28" stop-opacity="0.95"/>
+  </linearGradient>
+  <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+    <feGaussianBlur stdDeviation="4" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="glowBig" x="-120%" y="-120%" width="340%" height="340%">
+    <feGaussianBlur stdDeviation="12" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+    <feGaussianBlur stdDeviation="16"/>
+  </filter>
+  <linearGradient id="segFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6FD3FF"/><stop offset="1" stop-color="#53C99A"/></linearGradient>
+  <filter id="drop" x="-40%" y="-40%" width="180%" height="180%">
+    <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000000" flood-opacity="0.5"/>
+  </filter>
+
+  <!-- 机器人（原点=躯干底中心，向上绘制） -->
+  <g id="robot">
+    <!-- 躯干 -->
+    <path d="M -50 0 L -76 -120 Q -80 -152 -54 -160 L 54 -160 Q 80 -152 76 -120 L 50 0 Z" fill="url(#metalGrad)" stroke="#39424f" stroke-width="1.5"/>
+    <!-- 肩部圆盘 -->
+    <circle cx="-78" cy="-120" r="20" fill="url(#metalGrad)" stroke="#39424f" stroke-width="1.5"/>
+    <circle cx="78" cy="-120" r="20" fill="url(#metalGrad)" stroke="#39424f" stroke-width="1.5"/>
+    <!-- 胸口色条 -->
+    <rect x="-24" y="-140" width="48" height="100" rx="10" fill="currentColor" opacity="0.9"/>
+    <rect x="-24" y="-140" width="48" height="100" rx="10" fill="none" stroke="#0b0f16" stroke-opacity="0.4" stroke-width="2"/>
+    <!-- 颈 -->
+    <rect x="-15" y="-182" width="30" height="26" rx="8" fill="url(#metalGrad)" stroke="#39424f" stroke-width="1.5"/>
+    <!-- 头 -->
+    <rect x="-54" y="-272" width="108" height="96" rx="30" fill="url(#metalGrad)" stroke="#39424f" stroke-width="1.8"/>
+    <rect x="-54" y="-272" width="108" height="96" rx="30" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1.4"/>
+    <!-- 面罩 -->
+    <rect x="-42" y="-254" width="84" height="52" rx="20" fill="#0a0e16"/>
+    <rect x="-42" y="-254" width="84" height="52" rx="20" fill="none" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.5"/>
+    <!-- 眼睛 -->
+    <circle cx="-17" cy="-230" r="8" fill="currentColor"/>
+    <circle cx="17" cy="-230" r="8" fill="currentColor"/>
+    <circle cx="-17" cy="-230" r="8" fill="none" stroke="currentColor" stroke-width="2" opacity="0.5" filter="url(#glow)"/>
+    <circle cx="17" cy="-230" r="8" fill="none" stroke="currentColor" stroke-width="2" opacity="0.5" filter="url(#glow)"/>
+    <!-- 天线 -->
+    <line x1="0" y1="-272" x2="0" y2="-292" stroke="#5c6675" stroke-width="3"/>
+    <circle cx="0" cy="-296" r="4" fill="currentColor" filter="url(#glow)"/>
+    <!-- 侧面耳罩 -->
+    <circle cx="-54" cy="-222" r="9" fill="#39424f"/>
+    <circle cx="54" cy="-222" r="9" fill="#39424f"/>
+  </g>
+
+  <g id="cardBackSym">
+    <rect x="-33" y="-48" width="66" height="96" rx="7" fill="url(#cardBack)" stroke="#8294FF" stroke-opacity="0.5" stroke-width="1.4"/>
+    <rect x="-25" y="-40" width="50" height="80" rx="5" fill="none" stroke="#8294FF" stroke-opacity="0.22" stroke-width="1"/>
+    <circle cx="0" cy="0" r="12" fill="none" stroke="#6FD3FF" stroke-opacity="0.55" stroke-width="1.6"/>
+    <circle cx="0" cy="0" r="4" fill="#6FD3FF" opacity="0.6"/>
+  </g>
+</defs>
+
+<!-- 背景 -->
+<rect width="1920" height="1080" fill="url(#bg)"/>
+<ellipse cx="960" cy="560" rx="900" ry="420" fill="url(#spot)"/>
+
+<!-- ===== 对手机器人（牌桌后，先画，桌面遮挡下半身） ===== -->
+<use href="#robot" transform="translate(430,552)" color="#4C6FFF"/>
+<use href="#robot" transform="translate(960,552)" color="#E8B86D"/>
+<use href="#robot" transform="translate(1490,552)" color="#53C99A"/>
+
+<!-- ===== 牌桌 ===== -->
+<ellipse cx="960" cy="790" rx="880" ry="372" fill="#000" opacity="0.5" filter="url(#soft)"/>
+<ellipse cx="960" cy="780" rx="858" ry="356" fill="url(#rimGrad)"/>
+<ellipse cx="960" cy="780" rx="820" ry="330" fill="none" stroke="#5a4632" stroke-opacity="0.6" stroke-width="3"/>
+<ellipse cx="960" cy="765" rx="800" ry="325" fill="url(#feltGrad)"/>
+<ellipse cx="960" cy="765" rx="800" ry="325" fill="none" stroke="#0a1a16" stroke-width="6" stroke-opacity="0.7"/>
+<!-- 桌面高光 -->
+<ellipse cx="960" cy="700" rx="620" ry="210" fill="#ffffff" opacity="0.04"/>
+<ellipse cx="960" cy="765" rx="800" ry="325" fill="none" stroke="#6fe0c8" stroke-opacity="0.10" stroke-width="2"/>
+
+<!-- ===== 中央物件 ===== -->
+<!-- 抽牌堆（叠放卡背） -->
+<g filter="url(#drop)">
+  <g transform="translate(852,742)">
+    <use href="#cardBackSym" transform="translate(0,6) scale(1.32,1.32)"/>
+    <use href="#cardBackSym" transform="translate(0,2) scale(1.32,1.32)"/>
+    <use href="#cardBackSym" transform="scale(1.32,1.32)"/>
+  </g>
+</g>
+<!-- 弃牌堆（顶牌正面朝上） -->
+<g filter="url(#drop)">
+  <g transform="translate(1050,742)">
+    <use href="#cardBackSym" transform="translate(0,8) scale(1.32,1.32)"/>
+    <g transform="scale(1.32,1.32)">
+      <rect x="-33" y="-48" width="66" height="96" rx="7" fill="#eef1f6" stroke="#c9d1dc" stroke-width="1"/>
+      <text x="-20" y="-24" font-family="Georgia,serif" font-size="26" font-weight="700" fill="#1a2230">9</text>
+      <text x="-20" y="40" font-family="Georgia,serif" font-size="26" font-weight="700" fill="#1a2230" transform="rotate(180 -10 30)">9</text>
+      <path d="M 2 8 q -10 -8 -8 -16 q 2 -6 8 -2 q 6 -4 8 2 q 2 8 -8 16 z" fill="#1a2230"/>
+    </g>
+  </g>
+</g>
+
+<!-- 铃铛：金色 + 虚线减分环（5/8） -->
+<g transform="translate(690,720)">
+  <!-- 底环：暗色虚线全环（8 段） -->
+  <circle r="74" fill="none" stroke="#C94F61" stroke-opacity="0.30" stroke-width="8" stroke-dasharray="16.8 41.3" stroke-linecap="round"/>
+  <!-- 进度弧：5/8 青→绿发光 -->
+  <path d="M 0 -74 A 74 74 0 1 1 -52.3 52.3" fill="none" stroke="url(#segFill)" stroke-width="8" stroke-linecap="round" filter="url(#glow)"/>
+  <!-- 铃铛底座 -->
+  <ellipse cx="0" cy="30" rx="46" ry="14" fill="#000" opacity="0.35" filter="url(#soft)"/>
+  <rect x="-40" y="16" width="80" height="12" rx="6" fill="#7a5524"/>
+  <!-- 铃身 -->
+  <path d="M -30 18 Q -40 -6 -34 -34 Q -30 -58 0 -64 Q 30 -58 34 -34 Q 40 -6 30 18 Z" fill="url(#goldG)" stroke="#8a6027" stroke-width="2"/>
+  <path d="M -22 -2 Q -26 -30 -14 -46" fill="none" stroke="#fff3cf" stroke-opacity="0.65" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="0" cy="16" rx="30" ry="7" fill="#a9792f"/>
+  <circle cx="0" cy="-64" r="8" fill="url(#goldG)" stroke="#8a6027" stroke-width="1.5"/>
+  <!-- 顶部光晕 -->
+  <circle cx="0" cy="-6" r="46" fill="#ffe9a6" opacity="0.12" filter="url(#glowBig)"/>
+</g>
+
+<!-- ===== 自己的手牌（屏幕底部，背面朝上） ===== -->
+<g filter="url(#drop)">
+  <g transform="translate(760,1030) rotate(-9)"><use href="#cardBackSym" transform="scale(1.9,1.9)"/></g>
+  <g transform="translate(880,1016) rotate(-4.5)"><use href="#cardBackSym" transform="scale(1.95,1.95)"/></g>
+  <g transform="translate(1000,1012)"><use href="#cardBackSym" transform="scale(2.0,2.0)"/></g>
+  <g transform="translate(1120,1016) rotate(4.5)"><use href="#cardBackSym" transform="scale(1.95,1.95)"/></g>
+  <g transform="translate(1240,1030) rotate(9)"><use href="#cardBackSym" transform="scale(1.9,1.9)"/></g>
+</g>
+
+<!-- ===== 头顶状态面板（牌数位 → 减分圆环，三列等距对齐） ===== -->
+<!-- 左：阿岚 3/8 -->
+<g transform="translate(315,150)" filter="url(#drop)">
+  <rect x="0" y="0" width="230" height="88" rx="13" fill="url(#glass)" stroke="#4A5368" stroke-width="1.3"/>
+  <rect x="0.8" y="0.8" width="228" height="86" rx="12.5" fill="none" stroke="#6FD3FF" stroke-opacity="0.32" stroke-width="1"/>
+  <text x="18" y="28" font-family="PingFang SC,system-ui,sans-serif" font-size="17" font-weight="700" fill="#F1F3F9">阿岚</text>
+  <circle cx="212" cy="22" r="4" fill="#4C6FFF"/>
+  <g transform="translate(20,47)" fill="#C94F61"><circle cx="5.9" cy="8.2" r="5.72"/><circle cx="16.1" cy="8.2" r="5.72"/><polygon points="0,10.4 22,10.4 11,21.9"/></g>
+  <text x="46" y="64" font-family="PingFang SC,system-ui,sans-serif" font-size="14" fill="#F1F3F9">2</text>
+  <g transform="translate(92,47)" fill="none" stroke="#E8B86D" stroke-width="2"><circle cx="11" cy="11" r="9.5"/><rect x="6.7" y="6.7" width="8.6" height="8.6"/></g>
+  <text x="118" y="64" font-family="PingFang SC,system-ui,sans-serif" font-size="14" fill="#F1F3F9">120</text>
+  <g transform="translate(175,58)">
+    <circle r="11" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="3"/>
+    <path d="M 0 -11 A 11 11 0 0 1 7.78 7.78" fill="none" stroke="#6FD3FF" stroke-width="3" stroke-linecap="round" filter="url(#glow)"/>
+  </g>
+  <text x="191" y="64" font-family="PingFang SC,system-ui,sans-serif" font-size="13" fill="#6FD3FF" font-weight="700">3/8</text>
+</g>
+
+<!-- 中：Kong 6/8 -->
+<g transform="translate(845,150)" filter="url(#drop)">
+  <rect x="0" y="0" width="230" height="88" rx="13" fill="url(#glass)" stroke="#E8B86D" stroke-width="1.4"/>
+  <rect x="0.8" y="0.8" width="228" height="86" rx="12.5" fill="none" stroke="#E8B86D" stroke-opacity="0.35" stroke-width="1"/>
+  <text x="18" y="28" font-family="PingFang SC,system-ui,sans-serif" font-size="17" font-weight="700" fill="#F1F3F9">Kong</text>
+  <circle cx="212" cy="22" r="4" fill="#E8B86D"/>
+  <g transform="translate(20,47)" fill="#C94F61"><circle cx="5.9" cy="8.2" r="5.72"/><circle cx="16.1" cy="8.2" r="5.72"/><polygon points="0,10.4 22,10.4 11,21.9"/></g>
+  <text x="46" y="64" font-family="PingFang SC,system-ui,sans-serif" font-size="14" fill="#F1F3F9">1</text>
+  <g transform="translate(92,47)" fill="none" stroke="#E8B86D" stroke-width="2"><circle cx="11" cy="11" r="9.5"/><rect x="6.7" y="6.7" width="8.6" height="8.6"/></g>
+  <text x="118" y="64" font-family="PingFang SC,system-ui,sans-serif" font-size="14" fill="#F1F3F9">80</text>
+  <g transform="translate(175,58)">
+    <circle r="11" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="3"/>
+    <path d="M 0 -11 A 11 11 0 1 1 -11 0" fill="none" stroke="#6FD3FF" stroke-width="3" stroke-linecap="round" filter="url(#glow)"/>
+  </g>
+  <text x="191" y="64" font-family="PingFang SC,system-ui,sans-serif" font-size="13" fill="#6FD3FF" font-weight="700">6/8</text>
+</g>
+
+<!-- 右：老白 5/8 -->
+<g transform="translate(1375,150)" filter="url(#drop)">
+  <rect x="0" y="0" width="230" height="88" rx="13" fill="url(#glass)" stroke="#4A5368" stroke-width="1.3"/>
+  <rect x="0.8" y="0.8" width="228" height="86" rx="12.5" fill="none" stroke="#6FD3FF" stroke-opacity="0.32" stroke-width="1"/>
+  <text x="18" y="28" font-family="PingFang SC,system-ui,sans-serif" font-size="17" font-weight="700" fill="#F1F3F9">老白</text>
+  <circle cx="212" cy="22" r="4" fill="#53C99A"/>
+  <g transform="translate(20,47)" fill="#C94F61"><circle cx="5.9" cy="8.2" r="5.72"/><circle cx="16.1" cy="8.2" r="5.72"/><polygon points="0,10.4 22,10.4 11,21.9"/></g>
+  <text x="46" y="64" font-family="PingFang SC,system-ui,sans-serif" font-size="14" fill="#F1F3F9">2</text>
+  <g transform="translate(92,47)" fill="none" stroke="#E8B86D" stroke-width="2"><circle cx="11" cy="11" r="9.5"/><rect x="6.7" y="6.7" width="8.6" height="8.6"/></g>
+  <text x="118" y="64" font-family="PingFang SC,system-ui,sans-serif" font-size="14" fill="#F1F3F9">40</text>
+  <g transform="translate(175,58)">
+    <circle r="11" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="3"/>
+    <path d="M 0 -11 A 11 11 0 1 1 -7.78 7.78" fill="none" stroke="#6FD3FF" stroke-width="3" stroke-linecap="round" filter="url(#glow)"/>
+  </g>
+  <text x="191" y="64" font-family="PingFang SC,system-ui,sans-serif" font-size="13" fill="#6FD3FF" font-weight="700">5/8</text>
+</g>
+
+<!-- ===== 准星（屏幕中心） ===== -->
+<g transform="translate(960,520)" stroke="#ffffff" stroke-opacity="0.55" fill="none">
+  <circle r="13" stroke-width="1.6"/><circle r="2" fill="#ffffff" fill-opacity="0.7" stroke="none"/>
+</g>
+
+<!-- ===== 右下角：自己的完整记分器（全息） ===== -->
+<g transform="translate(1460,812)" filter="url(#drop)">
+  <rect x="0" y="0" width="400" height="212" rx="18" fill="url(#glass)" stroke="#4A5368" stroke-width="1.3"/>
+  <rect x="0" y="0" width="400" height="212" rx="18" fill="none" stroke="#6FD3FF" stroke-opacity="0.55" stroke-width="1.6" filter="url(#glow)"/>
+  <!-- 四角括号 -->
+  <g stroke="#6FD3FF" stroke-width="2.2" fill="none" opacity="0.9">
+    <path d="M14 28 L14 15 L27 15"/><path d="M386 28 L386 15 L373 15"/>
+    <path d="M14 184 L14 197 L27 197"/><path d="M386 184 L386 197 L373 197"/>
+  </g>
+  <text x="26" y="42" font-family="PingFang SC,system-ui,sans-serif" font-size="14" fill="#909AAD">你的减分</text>
+  <text x="374" y="42" font-family="PingFang SC,system-ui,sans-serif" font-size="12" fill="#A3ADC0" text-anchor="end">还差 3 分可按铃</text>
+  <text x="26" y="112" font-family="PingFang SC,system-ui,sans-serif" font-size="58" font-weight="700" fill="#8294FF">5</text>
+  <text x="66" y="112" font-family="PingFang SC,system-ui,sans-serif" font-size="24" fill="#909AAD">/ 8</text>
+  <!-- 8 格 -->
+  <g transform="translate(26,156)">
+    <g fill="#232b3c" stroke="#353C4D" stroke-width="1">
+      <rect width="40" height="16" rx="4"/><rect x="46" width="40" height="16" rx="4"/><rect x="92" width="40" height="16" rx="4"/><rect x="138" width="40" height="16" rx="4"/>
+      <rect x="184" width="40" height="16" rx="4"/><rect x="230" width="40" height="16" rx="4"/><rect x="276" width="40" height="16" rx="4"/><rect x="322" width="40" height="16" rx="4"/>
+    </g>
+    <g fill="url(#segFill)" filter="url(#glow)">
+      <rect width="40" height="16" rx="4"/><rect x="46" width="40" height="16" rx="4"/><rect x="92" width="40" height="16" rx="4"/><rect x="138" width="40" height="16" rx="4"/><rect x="184" width="40" height="16" rx="4"/>
+    </g>
+  </g>
+</g>
+
+<!-- ===== 左下角按键提示（真实 HUD，弱化） ===== -->
+<g transform="translate(56,900)" font-family="PingFang SC,system-ui,sans-serif" fill="#F1F3F9">
+  <g font-size="14"><text x="0" y="0" opacity="0.85">道具</text><rect x="46" y="-16" width="58" height="24" rx="6" fill="#000" fill-opacity="0.35" stroke="#4A5368" stroke-width="1"/><text x="58" y="0" font-size="12" fill="#A3ADC0">Space</text></g>
+  <g font-size="14"><text x="0" y="36" opacity="0.85">标记</text><rect x="46" y="20" width="34" height="24" rx="6" fill="#000" fill-opacity="0.35" stroke="#4A5368" stroke-width="1"/><text x="58" y="36" font-size="12" fill="#A3ADC0">D</text></g>
+  <g font-size="14"><text x="0" y="72" opacity="0.85">手册</text><rect x="46" y="56" width="42" height="24" rx="6" fill="#000" fill-opacity="0.35" stroke="#4A5368" stroke-width="1"/><text x="58" y="72" font-size="12" fill="#A3ADC0">Tab</text></g>
+</g>
+</svg>

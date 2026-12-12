@@ -264,7 +264,8 @@ func _on_action(action: String) -> void:
 			game_view._ready_clicked = true
 			GameState.request_initial_ready()
 		"kongbaya":
-			_request_kongbaya()
+			if ActionModel.kongbaya_available(latest_state):
+				_request_kongbaya()
 		"q_keep":
 			_release_q_holds()
 			GameState.request_q_decision(false, -1, _next_action_id())
@@ -458,11 +459,7 @@ func _update_card_tooltip(hover_state: Dictionary = {}) -> void:
 	if cam == null:
 		_hide_card_tooltip()
 		return
-	# 铃铛 hover：提示 Kongbaya 语义（同款能力框，无第二框）。
-	if kind == "hud" and str(pick_meta.get("action", "")) == "kongbaya":
-		_card_tooltip.show_with_note("点击跳过摸牌，直接进入决胜回合", "", _hover_tooltip_rect(cam))
-		return
-	# HoverState 命中的状态（贴牌/能力目标/抽牌堆/弃牌提醒等）优先。
+	# HoverState 命中的状态（贴牌/能力目标/抽牌堆/弃牌/铃铛等）优先。
 	if not hover_state.is_empty():
 		var hstate := str(hover_state.get("state", ""))
 		var hbody := str(hover_state.get("body", ""))
@@ -713,13 +710,52 @@ func _update_round_badge() -> void:
 	var limit := int((latest_state.get("run", {}) as Dictionary).get("match_limit", KongRules.DEFAULT_MATCH_LIMIT))
 	label.text = "回合 %d/%d" % [int(latest_state.get("match_number", 1)), limit]
 
+## 减分「+N」飘入记分器：对比上一快照，按增量从动作源飞向该玩家记分位（自己=右下角，他人=3D 头顶）。
+func _spawn_reduction_popups(state: Dictionary) -> void:
+	var players: Array = state.get("players", [])
+	if players.is_empty():
+		return
+	if _prev_reduction.is_empty():
+		for p in players:
+			_prev_reduction[int(p.get("id", -1))] = int(p.get("reduction", 0))
+		return
+	var incs := ReductionSystem.increases(_prev_reduction, players)
+	var th := int(state.get("reduction_threshold", 0))
+	var viewer := int(state.get("viewer_id", -1))
+	var vp_center: Vector2 = get_viewport_rect().size * 0.5
+	if overlay != null and not incs.is_empty():
+		for inc in incs:
+			var seat := int(inc.get("seat", -1))
+			var amt := int(inc.get("amount", 0))
+			if amt <= 0:
+				continue
+			var target := Vector2(-1, -1)
+			if seat == viewer and _self_panel != null and is_instance_valid(_self_panel):
+				target = _self_panel.get_global_rect().get_center()
+			elif _table3d_active and table3d != null and is_instance_valid(table3d):
+				target = table3d.seat_panel_screen_pos(seat)
+			if target.x < 0:
+				continue
+			var total := int(_prev_reduction.get(seat, 0)) + amt
+			var col := Color("E8B86D") if (th > 0 and total >= th) else Color("6FD3FF")
+			var pop := ReductionPopup.new()
+			overlay.add_child(pop)
+			pop.play("+%d" % amt, col, vp_center, target)
+	for p in players:
+		_prev_reduction[int(p.get("id", -1))] = int(p.get("reduction", 0))
+
 func _update_self_panel() -> void:
 	if _self_panel == null or not is_instance_valid(_self_panel):
 		return
 	var viewer := int(latest_state.get("viewer_id", 0))
 	for p in latest_state.get("players", []):
 		if int(p.id) == viewer:
-			_self_panel.set_data("", int(p.get("health", 0)), int(p.get("currency", 0)), int(p.get("count", 0)))
+			var active := int(p.id) == int(latest_state.get("current_player", -1)) and int(latest_state.get("phase", -1)) not in [0, 7, 10]
+			var pc := Color(0.45, 0.55, 0.9)
+			var cs := str(p.get("color", ""))
+			if not cs.is_empty():
+				pc = Color(cs)
+			_self_panel.set_data("", int(p.get("health", 0)), int(p.get("currency", 0)), int(p.get("count", 0)), int(p.get("reduction", 0)), int(latest_state.get("reduction_threshold", 0)), active, pc)
 			return
 
 ## 确保看板存在：模态大板 board3d + 常驻提示板 hint3d（均挂 table3d 下，随 3D 世界显隐）。
@@ -1442,6 +1478,7 @@ var _current_effect: Dictionary = {}
 var _effect_last_match := ""
 var _effect_last_id := ""
 var _self_panel: PlayerStatPanel = null
+var _prev_reduction := {}  # seat -> 上次快照减分（用于检测 +N 增量并飘入记分器）
 var is_dev_join := false
 var _cards := CardFactory.new()
 var directory: DirectoryClient = null   # P2 中心房间目录客户端
@@ -1979,6 +2016,9 @@ func _on_deck_pressed() -> void:
 	GameState.request_take("draw", _next_action_id())
 
 func _on_discard_pressed() -> void:
+	if ActionModel.pending_discard_available(latest_state):
+		_on_pending_action()
+		return
 	if _slap_reveal_lock:
 		return
 	GameState.request_take("discard", _next_action_id())
@@ -2146,6 +2186,7 @@ func _on_state_updated(state: Dictionary) -> void:
 		_on_joker_cancel()
 	_show_shop_result_toast(state)
 	_sync_table3d_pointer()
+	_spawn_reduction_popups(state)
 	# 发牌动画：每局新 match_id 播一次（3D 下）；同 match_id（重连）不重播。
 	_maybe_play_deal()
 	# 首局轻提示（每个只一次）
@@ -2397,8 +2438,12 @@ func _item_hand_handle_input(event: InputEvent) -> bool:
 				KEY_ENTER, KEY_KP_ENTER:
 					_confirm_item_target()
 					return true
-				KEY_ESCAPE, KEY_SPACE:
+				KEY_ESCAPE:
 					_cancel_item_target()
+					return true
+				KEY_SPACE:
+					# 目标模式下空格也直接收起整只道具手牌，避免只取消目标后手又出现。
+					_close_item_hand()
 					return true
 			return true
 		match event.keycode:
@@ -2666,9 +2711,6 @@ func _on_pending_action() -> void:
 	var big_data: Dictionary = pending.duplicate()
 	big_data.erase("source")
 	big_data.erase("granted_ability")
-	# 隐藏棋盘大牌，播副本动画飞向弃牌堆（落位后弃牌堆显示，大牌不重建）；3D 下无 2D fly
-	if not _table3d_active:
-		animator._animate_discard_pending(big_data, actor)
 	var source := str(pending.get("source", "draw"))
 	if source == "draw" and (KongRules.has_ability(str(pending.get("rank", ""))) or not str(pending.get("granted_ability", "")).is_empty()):
 		_pending_hidden_for_ability = true
@@ -2678,6 +2720,9 @@ func _on_pending_action() -> void:
 		GameState.request_ability_start()
 		_begin_ability()
 	else:
+		# 普通弃牌（非能力）：2D 播副本飞向弃牌堆；3D 由服务器 discard 事件编排。
+		if not _table3d_active:
+			animator._animate_discard_pending(big_data, actor)
 		GameState.request_discard_draw(_next_action_id())
 
 func _card_actionable(player_id: int, slot: int) -> bool:

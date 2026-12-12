@@ -119,7 +119,7 @@ func _test_discard_glow_ability() -> void:
 	view.render(other)
 	await get_tree().process_frame
 	_check("其他玩家可 hover 弃牌顶（只读）", view._discard_block.is_pick_enabled())
-	_check("其他玩家抽牌堆不可 hover", not view._deck_block.is_pick_enabled())
+	_check("其他玩家抽牌堆可 hover（动作不可用）", view._deck_block.is_pick_enabled() and not view._deck_block.is_actionable())
 	var mine := other.duplicate(true)
 	mine["current_player"] = 0
 	view.render(mine)
@@ -130,7 +130,7 @@ func _test_discard_glow_ability() -> void:
 	after["pending"] = {"rank": "A", "suit": "♥", "source": "draw"}
 	view.render(after)
 	await get_tree().process_frame
-	_check("抽牌后抽牌堆不可 hover", not view._deck_block.is_pick_enabled())
+	_check("抽牌后抽牌堆可 hover（动作不可用）", view._deck_block.is_pick_enabled() and not view._deck_block.is_actionable())
 	_check("抽牌后弃牌顶仍可 hover（大牌能力）", view._discard_block.is_pick_enabled())
 	view.queue_free()
 	await get_tree().process_frame

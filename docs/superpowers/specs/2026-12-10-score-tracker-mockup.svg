@@ -1,0 +1,269 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 1320" width="1680" height="1320">
+<title>KONG 记分器（减分计 + 按铃门槛）· dark-1 · 全息投影风格</title>
+<style>
+:root{
+  --bg_table:#151821; --bg_surface:#1E2330; --bg_elevated:#292F40; --bg_surface_alt:#343B4F;
+  --border:#353C4D; --border_strong:#4A5368;
+  --text_primary:#F1F3F9; --text_secondary:#A3ADC0; --text_muted:#909AAD;
+  --accent:#526BDE; --accent_focus:#8294FF; --holo:#6FD3FF; --holo2:#8294FF;
+  --success:#53C99A; --gold:#E8B86D; --danger:#C94F61;
+}
+text{font-family:"PingFang SC","Noto Sans SC","Helvetica Neue",system-ui,sans-serif;fill:var(--text_primary)}
+.mono{font-variant-numeric:tabular-nums}
+.mut{fill:var(--text_muted)} .sec{fill:var(--text_secondary)}
+.acc{fill:var(--accent_focus)} .holo{fill:var(--holo)} .gold{fill:var(--gold)} .suc{fill:var(--success)}
+.f11{font-size:11px}.f12{font-size:12px}.f13{font-size:13px}.f14{font-size:14px}.f16{font-size:16px}.f18{font-size:18px}.f20{font-size:20px}.f24{font-size:24px}.f28{font-size:28px}.f40{font-size:40px}.f58{font-size:58px}
+.b{font-weight:700}
+.c{text-anchor:middle}
+.e{text-anchor:end}
+</style>
+<defs>
+  <filter id="neon" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur stdDeviation="3.4" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+    <feGaussianBlur stdDeviation="10" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <linearGradient id="segFill" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#6FD3FF"/><stop offset="1" stop-color="#8294FF"/>
+  </linearGradient>
+  <linearGradient id="cone" x1="0" y1="1" x2="0" y2="0">
+    <stop offset="0" stop-color="#6FD3FF" stop-opacity="0.24"/>
+    <stop offset="1" stop-color="#6FD3FF" stop-opacity="0"/>
+  </linearGradient>
+  <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
+    <rect width="4" height="1.2" fill="#6FD3FF" opacity="0.05"/>
+  </pattern>
+</defs>
+
+<rect width="1680" height="1320" fill="var(--bg_table)"/>
+
+<!-- title -->
+<text x="60" y="58" class="f24 b">KONG 记分器 · 减分计 + 按铃门槛</text>
+<text x="60" y="84" class="f14 mut">dark-1 · 全息投影板（复用 board_holo 发光边 + 扫描线）· 门槛 = 8 分 · 每格 = 1 分（+3 / +6 连跳）</text>
+
+<!-- ============ 主面板（进行中 4/8） ============ -->
+<g transform="translate(60,120)">
+  <!-- 投影底座光锥 -->
+  <polygon points="90,300 470,300 540,360 20,360" fill="url(#cone)"/>
+  <rect x="120" y="298" width="320" height="3" rx="1.5" fill="var(--holo)" opacity="0.5" filter="url(#neon)"/>
+
+  <!-- 全息面板底板 -->
+  <rect x="40" y="20" width="480" height="260" rx="20" fill="var(--bg_surface)" fill-opacity="0.92" stroke="var(--border_strong)" stroke-width="1.5"/>
+  <rect x="40" y="20" width="480" height="260" rx="20" fill="none" stroke="var(--holo)" stroke-opacity="0.55" stroke-width="1.5" filter="url(#neon)"/>
+  <rect x="40" y="20" width="480" height="260" rx="20" fill="url(#scan)"/>
+
+  <!-- 四角全息角标 -->
+  <g stroke="var(--holo)" stroke-width="2.5" fill="none" opacity="0.9">
+    <path d="M64 44 L56 44 L56 60"/><path d="M496 44 L504 44 L504 60"/>
+    <path d="M64 256 L56 256 L56 240"/><path d="M496 256 L504 256 L504 240"/>
+  </g>
+
+  <!-- 标题行 -->
+  <text x="72" y="66" class="f14 mut">减分</text>
+  <!-- 铃铛状态（右上） -->
+  <g transform="translate(452,58)">
+    <g fill="none" stroke="var(--text_muted)" stroke-width="2">
+      <path d="M-13 9 Q-13 15 0 15 Q13 15 13 9 L13 3 Q13 -11 0 -15 Q-13 -11 -13 3 Z"/>
+      <line x1="-16" y1="9" x2="16" y2="9"/>
+      <circle cx="0" cy="18" r="2.4" fill="var(--text_muted)" stroke="none"/>
+    </g>
+  </g>
+  <text x="496" y="66" class="f13 mut e">按铃门槛 8</text>
+
+  <!-- 大数字 -->
+  <text x="72" y="156" class="f58 b acc mono">4</text>
+  <text x="126" y="156" class="f24 mut mono">/ 8</text>
+  <text x="72" y="188" class="f13 sec">距离可按铃还差 <tspan class="acc b">4</tspan> 分</text>
+
+  <!-- 分段进度条（8 格，前 4 已充能） -->
+  <g transform="translate(72,214)">
+    <!-- 空槽 -->
+    <g fill="var(--bg_elevated)" stroke="var(--border)" stroke-width="1">
+      <rect x="0" y="0" width="47" height="22" rx="6"/>
+      <rect x="54" y="0" width="47" height="22" rx="6"/>
+      <rect x="108" y="0" width="47" height="22" rx="6"/>
+      <rect x="162" y="0" width="47" height="22" rx="6"/>
+      <rect x="216" y="0" width="47" height="22" rx="6"/>
+      <rect x="270" y="0" width="47" height="22" rx="6"/>
+      <rect x="324" y="0" width="47" height="22" rx="6"/>
+      <rect x="378" y="0" width="47" height="22" rx="6"/>
+    </g>
+    <!-- 已充能前 4 格 -->
+    <g fill="url(#segFill)" filter="url(#neon)">
+      <rect x="0" y="0" width="47" height="22" rx="6"/>
+      <rect x="54" y="0" width="47" height="22" rx="6"/>
+      <rect x="108" y="0" width="47" height="22" rx="6"/>
+      <rect x="162" y="0" width="47" height="22" rx="6"/>
+    </g>
+  </g>
+</g>
+
+<!-- 主面板标注 -->
+<g transform="translate(600,140)">
+  <text x="0" y="0" class="f16 b">记分器 = 你的「减分」</text>
+  <text x="0" y="30" class="f14 sec">大数字 = 你已累计压低的分</text>
+  <text x="0" y="56" class="f14 sec">8 格 = 门槛，每格 1 分；写满即可按铃</text>
+  <text x="0" y="96" class="f14 mut">· 全息发光边 / 扫描线 / 四角括号</text>
+  <text x="0" y="120" class="f14 mut">  → 与 3D 投影看板同一套观感</text>
+  <text x="0" y="144" class="f14 mut">· 位置：贴在「自己的座位」旁边（3D 右下</text>
+  <text x="0" y="168" class="f14 mut">  自身面板外侧；2D 玩家区域角上）</text>
+  <text x="0" y="192" class="f14 mut">· 对手的记分器缩小版摆在各自座位</text>
+</g>
+
+<!-- ============ 三态 ============ -->
+<text x="60" y="452" class="f18 b">状态流转</text>
+
+<!-- 态1：0 / 8（锁定） -->
+<g transform="translate(60,486)">
+  <rect x="0" y="0" width="360" height="150" rx="16" fill="var(--bg_surface)" fill-opacity="0.92" stroke="var(--border_strong)" stroke-width="1.2"/>
+  <text x="22" y="34" class="f13 mut">减分</text>
+  <g transform="translate(300,30)" fill="none" stroke="var(--text_muted)" stroke-width="1.8">
+    <path d="M-10 7 Q-10 12 0 12 Q10 12 10 7 L10 2 Q10 -9 0 -12 Q-10 -9 -10 2 Z"/>
+    <line x1="-13" y1="7" x2="13" y2="7"/><circle cy="15" r="1.8" fill="var(--text_muted)" stroke="none"/>
+  </g>
+  <text x="22" y="92" class="f40 b mut mono">0</text>
+  <text x="58" y="92" class="f18 mut mono">/ 8</text>
+  <text x="22" y="120" class="f12 mut">尚未减分 · 不能按铃</text>
+  <g transform="translate(22,128)" fill="var(--bg_elevated)" stroke="var(--border)" stroke-width="1">
+    <rect x="0" y="0" width="30" height="10" rx="3"/><rect x="35" y="0" width="30" height="10" rx="3"/>
+    <rect x="70" y="0" width="30" height="10" rx="3"/><rect x="105" y="0" width="30" height="10" rx="3"/>
+    <rect x="140" y="0" width="30" height="10" rx="3"/><rect x="175" y="0" width="30" height="10" rx="3"/>
+    <rect x="210" y="0" width="30" height="10" rx="3"/><rect x="245" y="0" width="30" height="10" rx="3"/>
+  </g>
+</g>
+
+<!-- 态2：4 / 8（进行中，含 +N 飞入） -->
+<g transform="translate(450,486)">
+  <rect x="0" y="0" width="360" height="150" rx="16" fill="var(--bg_surface)" fill-opacity="0.92" stroke="var(--holo)" stroke-opacity="0.55" stroke-width="1.2" filter="url(#neon)"/>
+  <text x="22" y="34" class="f13 mut">减分</text>
+  <g transform="translate(300,30)" fill="none" stroke="var(--text_muted)" stroke-width="1.8">
+    <path d="M-10 7 Q-10 12 0 12 Q10 12 10 7 L10 2 Q10 -9 0 -12 Q-10 -9 -10 2 Z"/>
+    <line x1="-13" y1="7" x2="13" y2="7"/><circle cy="15" r="1.8" fill="var(--text_muted)" stroke="none"/>
+  </g>
+  <text x="22" y="92" class="f40 b acc mono">4</text>
+  <text x="58" y="92" class="f18 mut mono">/ 8</text>
+  <text x="22" y="120" class="f12 sec">还差 <tspan class="acc b">4</tspan> 分可按铃</text>
+  <g transform="translate(22,128)">
+    <g fill="var(--bg_elevated)" stroke="var(--border)" stroke-width="1">
+      <rect x="0" y="0" width="30" height="10" rx="3"/><rect x="35" y="0" width="30" height="10" rx="3"/>
+      <rect x="70" y="0" width="30" height="10" rx="3"/><rect x="105" y="0" width="30" height="10" rx="3"/>
+      <rect x="140" y="0" width="30" height="10" rx="3"/><rect x="175" y="0" width="30" height="10" rx="3"/>
+      <rect x="210" y="0" width="30" height="10" rx="3"/><rect x="245" y="0" width="30" height="10" rx="3"/>
+    </g>
+    <g fill="url(#segFill)" filter="url(#neon)">
+      <rect x="0" y="0" width="30" height="10" rx="3"/><rect x="35" y="0" width="30" height="10" rx="3"/>
+      <rect x="70" y="0" width="30" height="10" rx="3"/><rect x="105" y="0" width="30" height="10" rx="3"/>
+    </g>
+  </g>
+  <!-- 飞入的 +3 chip -->
+  <g>
+    <rect x="-20" y="-13" width="40" height="26" rx="8" fill="var(--accent)" stroke="var(--accent_focus)" stroke-width="1.5" filter="url(#neon)"/>
+    <text x="0" y="1" class="f14 b" text-anchor="middle" dominant-baseline="central" fill="#fff">+3</text>
+    <animateMotion dur="2.4s" repeatCount="indefinite" path="M -40 40 Q 120 -30 250 50"/>
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.08;0.82;1" dur="2.4s" repeatCount="indefinite"/>
+  </g>
+</g>
+
+<!-- 态3：8 / 8（可按铃） -->
+<g transform="translate(840,486)">
+  <rect x="0" y="0" width="380" height="150" rx="16" fill="var(--bg_surface)" fill-opacity="0.94" stroke="var(--gold)" stroke-width="1.6" filter="url(#neon)"/>
+  <text x="22" y="34" class="f13 mut">减分</text>
+  <!-- 点亮的铃铛 + 光晕 -->
+  <circle cx="320" cy="34" r="20" fill="var(--gold)" opacity="0.16" filter="url(#soft)">
+    <animate attributeName="opacity" values="0.08;0.28;0.08" dur="1.6s" repeatCount="indefinite"/>
+  </circle>
+  <g transform="translate(320,34)" fill="var(--gold)" stroke="none" class="gold">
+    <path d="M-10 7 Q-10 12 0 12 Q10 12 10 7 L10 2 Q10 -9 0 -12 Q-10 -9 -10 2 Z" fill="var(--gold)"/>
+    <line x1="-13" y1="7" x2="13" y2="7" stroke="var(--gold)" stroke-width="2"/>
+    <circle cy="15" r="1.8" fill="var(--gold)"/>
+  </g>
+  <text x="342" y="39" class="f12 gold b e">可按铃</text>
+  <text x="22" y="92" class="f40 b gold mono">8</text>
+  <text x="58" y="92" class="f18 mut mono">/ 8</text>
+  <text x="22" y="120" class="f12 suc">门槛已满 · 轮到你即可喊 Kongbaya</text>
+  <g transform="translate(22,128)" fill="url(#segFill)" filter="url(#neon)">
+    <rect x="0" y="0" width="30" height="10" rx="3"/><rect x="35" y="0" width="30" height="10" rx="3"/>
+    <rect x="70" y="0" width="30" height="10" rx="3"/><rect x="105" y="0" width="30" height="10" rx="3"/>
+    <rect x="140" y="0" width="30" height="10" rx="3"/><rect x="175" y="0" width="30" height="10" rx="3"/>
+    <rect x="210" y="0" width="30" height="10" rx="3"/><rect x="245" y="0" width="30" height="10" rx="3"/>
+  </g>
+</g>
+
+<!-- ============ 加分 → 自动飞入记分器（连接动画分镜） ============ -->
+<text x="60" y="704" class="f18 b">加分如何「自动」连到你的记分器</text>
+<text x="60" y="730" class="f13 mut">玩家不需要学规则：动作一发生，飘字从「牌的位置」飞进「你的记分器」，数字跳、格子亮、铃铛点亮。</text>
+
+<!-- 牌（源） -->
+<g transform="translate(90,800)">
+  <rect x="0" y="0" width="86" height="120" rx="8" fill="var(--card_back_bg,#1E2330)" stroke="var(--border_strong)" stroke-width="1.5"/>
+  <rect x="8" y="8" width="70" height="104" rx="5" fill="none" stroke="var(--holo)" stroke-opacity="0.4"/>
+  <text x="43" y="64" class="f28 b holo" text-anchor="middle" dominant-baseline="central">6</text>
+  <text x="43" y="138" class="f12 mut" text-anchor="middle">牌 / 卡位（源）</text>
+</g>
+
+<!-- 飞行动画：+6（贴他人）与 +3（自贴） -->
+<g>
+  <rect x="-24" y="-15" width="48" height="30" rx="9" fill="var(--accent)" stroke="var(--accent_focus)" stroke-width="1.6" filter="url(#neon)"/>
+  <text x="0" y="1" class="f16 b" text-anchor="middle" dominant-baseline="central" fill="#fff">+6</text>
+  <animateMotion dur="2.8s" repeatCount="indefinite" path="M 180 860 C 420 780, 760 820, 1010 850"/>
+  <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.08;0.84;1" dur="2.8s" repeatCount="indefinite"/>
+</g>
+<g>
+  <rect x="-21" y="-13" width="42" height="26" rx="8" fill="var(--success)" stroke="var(--success)" stroke-width="1.4" filter="url(#neon)"/>
+  <text x="0" y="1" class="f14 b" text-anchor="middle" dominant-baseline="central" fill="#0c1f16">+3</text>
+  <animateMotion dur="2.8s" begin="1.2s" repeatCount="indefinite" path="M 210 900 C 460 860, 780 900, 1010 880"/>
+  <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.08;0.84;1" dur="2.8s" begin="1.2s" repeatCount="indefinite"/>
+</g>
+
+<!-- 目的地：记分器（简化态） -->
+<g transform="translate(980,780)">
+  <rect x="0" y="0" width="360" height="200" rx="18" fill="var(--bg_surface)" fill-opacity="0.93" stroke="var(--holo)" stroke-opacity="0.6" stroke-width="1.5" filter="url(#neon)"/>
+  <rect x="0" y="0" width="360" height="200" rx="18" fill="url(#scan)"/>
+  <!-- 涟漪脉冲（被加分时） -->
+  <circle cx="150" cy="100" r="20" fill="none" stroke="var(--holo)" stroke-width="2" opacity="0">
+    <animate attributeName="r" values="20;120" dur="2.8s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0.5;0" dur="2.8s" repeatCount="indefinite"/>
+  </circle>
+  <text x="24" y="40" class="f13 mut">你的减分</text>
+  <text x="24" y="104" class="f40 b acc mono">6
+    <animate attributeName="opacity" values="1;0.55;1" keyTimes="0;0.5;1" dur="0.5s" begin="1.4s" repeatCount="indefinite"/>
+  </text>
+  <text x="60" y="104" class="f18 mut mono">/ 8</text>
+  <g transform="translate(24,150)" fill="url(#segFill)" filter="url(#neon)">
+    <rect x="0" y="0" width="30" height="12" rx="3"/><rect x="35" y="0" width="30" height="12" rx="3"/>
+    <rect x="70" y="0" width="30" height="12" rx="3"/>
+  </g>
+  <g transform="translate(24,150)" fill="var(--bg_elevated)" stroke="var(--border)" stroke-width="1">
+    <rect x="105" y="0" width="30" height="12" rx="3" fill="none"/><rect x="140" y="0" width="30" height="12" rx="3" fill="none"/>
+    <rect x="175" y="0" width="30" height="12" rx="3" fill="none"/><rect x="210" y="0" width="30" height="12" rx="3" fill="none"/>
+    <rect x="245" y="0" width="30" height="12" rx="3" fill="none"/>
+  </g>
+</g>
+
+<!-- 分镜说明 -->
+<g transform="translate(90,1000)" class="f13">
+  <text y="0" class="sec"><tspan class="acc b">① 源点浮现</tspan>　动作成功处（被换掉的牌 / 被贴中的牌）飘出「+N」</text>
+  <text y="26" class="sec"><tspan class="acc b">② 弧线飞入</tspan>　沿弧线飞向「你自己的记分器」，不是飞到公共盘点</text>
+  <text y="52" class="sec"><tspan class="acc b">③ 数字跳动</tspan>　记分器数字 +N、对应格子逐个点亮、外圈涟漪脉冲</text>
+  <text y="78" class="sec"><tspan class="acc b">④ 点亮铃铛</tspan>　达到 8 时铃铛转金发光、「可按铃」出现，无需看说明也知道能喊了</text>
+  <text y="104" class="mut">配色：+6 / 贴他人 = 靛蓝 accent；+3 / 自贴 = 绿 success；换牌减分 = 青 holo。一次加几分就亮几格。</text>
+</g>
+
+<!-- 加分来源速查 -->
+<g transform="translate(1000,1000)">
+  <text x="0" y="0" class="f16 b">加分来源 → 计分器</text>
+  <g class="f13">
+    <text x="0" y="30" class="suc">自贴正确 　+3</text>
+    <text x="0" y="54" class="acc">贴他人正确 　+6</text>
+    <text x="0" y="78" class="holo">换自己牌（甩掉公开旧牌）　+旧牌分</text>
+    <text x="0" y="102" class="mut">贴错 　（无加分，飘罚牌）</text>
+    <text x="0" y="126" class="mut">J / Q 交换、道具 　（隐藏操作，不计分）</text>
+  </g>
+</g>
+
+<!-- 底部提示 -->
+<text x="60" y="1294" class="f12 mut">注：本稿为视觉/交互稿。实际数值（+3/+6、阈值 8、换牌计分）以规则文档为准；动画用 Godot Tween / CardFly 同款实现。</text>
+</svg>

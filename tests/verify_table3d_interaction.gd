@@ -311,8 +311,8 @@ func _test_view() -> void:
 	await get_tree().process_frame
 	var m0 = view._seat_nodes[0].get_node_or_null("Avatar/TurnMarker")
 	var m1 = view._seat_nodes[1].get_node_or_null("Avatar/TurnMarker")
-	_check("回合标识：当前行动者显示", m1 != null and m1.visible)
-	_check("回合标识：非当前行动者隐藏", m0 != null and not m0.visible)
+	_check("回合标识并入面板：TurnMarker 已停用(隐藏)", m1 != null and not m1.visible)
+	_check("回合标识：非当前也隐藏", m0 != null and not m0.visible)
 	var fill = m1.get_node_or_null("Fill") if m1 != null else null
 	var hint = m1.get_node_or_null("LookHint") if m1 != null else null
 	var outline = m1.get_node_or_null("Outline") if m1 != null else null

@@ -11,6 +11,7 @@ var checks := 0
 
 func _ready() -> void:
 	GameState.turn_effect_rules_enabled = false  # 规则测试由 verify_turn_effect_rules 单独开启
+	GameState.reduction_gate_enabled = false  # 本文件聚焦最终轮流程；减分门槛由 verify_reduction 覆盖
 	await _test_normal_flow()
 	await _test_repeat_rejected()
 	await _test_first_turn_flag()

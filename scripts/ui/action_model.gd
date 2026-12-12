@@ -33,8 +33,8 @@ static func conditional_actions(state: Dictionary, ctx: Dictionary = {}) -> Arra
 	if phase == PHASE_Q_DECISION:
 		var qd: Dictionary = state.get("q_decision", {})
 		if bool(qd.get("own_viewed", false)):
-			out.append({"action": Q_KEEP, "text": "Q：不交换", "enabled": true})
 			out.append({"action": Q_EXCHANGE, "text": "Q：交换", "enabled": true})
+			out.append({"action": Q_KEEP, "text": "Q：不交换", "enabled": true})
 	elif phase == PHASE_TURN_DECISION:
 		var pending: Dictionary = state.get("pending", {})
 		# 6 增强：抽到红 Joker 时可选择使用能力触发顺时针传递。
@@ -54,8 +54,8 @@ static func conditional_actions(state: Dictionary, ctx: Dictionary = {}) -> Arra
 		if JACK_MODES.has(str(ctx.get("action_mode", ""))):
 			var both_selected := int(ctx.get("selected_their_slot", -1)) >= 0 \
 				and int(ctx.get("selected_own_slot", -1)) >= 0
-			out.append({"action": J_KEEP, "text": "J：不交换", "enabled": true})
 			out.append({"action": J_EXCHANGE, "text": "J：交换", "enabled": both_selected})
+			out.append({"action": J_KEEP, "text": "J：不交换", "enabled": true})
 	return out
 
 ## 结算贴牌窗口进行中（把末最终轮 / R-07 超限）：快照 settle_deadline_server_ms > 0。
@@ -75,11 +75,37 @@ static func draw_available(state: Dictionary) -> bool:
 		and int(state.get("viewer_id", 0)) == int(state.get("current_player", -1))
 
 ## 铃铛（Kongbaya）可用：与抽牌同条件（TURN_DRAW 且 viewer 为当前玩家）；
-## Kongbaya 一局仅一次，已有人喊出（kong_caller != -1）即不可再点。
+## Kongbaya 一局仅一次，已有人喊出（kong_caller != -1）即不可再点；
+## 且 viewer 减分须达门槛（快照含 reduction_threshold 时才门控，旧/测试快照不门控）。
 static func kongbaya_available(state: Dictionary) -> bool:
 	if int(state.get("kong_caller", -1)) != -1:
 		return false
+	if not can_ring_reduction(state):
+		return false
 	return draw_available(state)
+
+## viewer 当前减分（从公开快照 players[] 读；无则 0）。
+static func _viewer_reduction(state: Dictionary) -> int:
+	var vid := int(state.get("viewer_id", -1))
+	for p in state.get("players", []):
+		if int(p.get("id", -1)) == vid:
+			return int(p.get("reduction", 0))
+	return 0
+
+## 减分是否达按铃门槛。快照无 reduction_threshold → 不门控（向后兼容）。
+static func can_ring_reduction(state: Dictionary) -> bool:
+	if not state.has("reduction_threshold"):
+		return true
+	return _viewer_reduction(state) >= int(state.get("reduction_threshold", ReductionSystem.THRESHOLD))
+
+## 铃铛环/记分器进度 0..1（无门槛数据 → 1.0）。
+static func bell_ring_progress(state: Dictionary) -> float:
+	if not state.has("reduction_threshold"):
+		return 1.0
+	var th := int(state.get("reduction_threshold", ReductionSystem.THRESHOLD))
+	if th <= 0:
+		return 1.0
+	return clampf(float(_viewer_reduction(state)) / float(th), 0.0, 1.0)
 
 ## 铃铛圆环状态（服务端/客户端同源）：0=隐藏(大厅/结算/商店)、1=绿(可点)、2=红(不可点)。
 ## 红：其它对局中状态——已抽牌 / 别人回合 / 已有人喊 Kongbaya / 非抽牌阶段 / 结算贴牌窗口。

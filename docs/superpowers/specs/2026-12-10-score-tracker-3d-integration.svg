@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1100" width="1600" height="1100">
+<title>KONG 记分器 · 3D 植入示意（铃铛进度环 + 头顶小点 + 右下角完整记分器）</title>
+<style>
+:root{
+  --bg_table:#151821; --bg_surface:#1E2330; --bg_elevated:#292F40; --bg_surface_alt:#343B4F;
+  --border:#353C4D; --border_strong:#4A5368;
+  --text_primary:#F1F3F9; --text_secondary:#A3ADC0; --text_muted:#909AAD;
+  --accent:#526BDE; --accent_focus:#8294FF; --holo:#6FD3FF;
+  --success:#53C99A; --gold:#E8B86D; --danger:#C94F61;
+}
+text{font-family:"PingFang SC","Noto Sans SC","Helvetica Neue",system-ui,sans-serif;fill:var(--text_primary)}
+.mono{font-variant-numeric:tabular-nums}
+.mut{fill:var(--text_muted)} .sec{fill:var(--text_secondary)}
+.acc{fill:var(--accent_focus)} .holo{fill:var(--holo)} .gold{fill:var(--gold)} .suc{fill:var(--success)} .dng{fill:var(--danger)}
+.f10{font-size:10px}.f11{font-size:11px}.f12{font-size:12px}.f13{font-size:13px}.f14{font-size:14px}.f16{font-size:16px}.f18{font-size:18px}.f20{font-size:20px}
+.b{font-weight:700}.c{text-anchor:middle}.e{text-anchor:end}
+</style>
+<defs>
+  <filter id="neon" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur stdDeviation="3" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <linearGradient id="segFill" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#6FD3FF"/><stop offset="1" stop-color="#8294FF"/>
+  </linearGradient>
+  <radialGradient id="tableG" cx="50%" cy="45%" r="60%">
+    <stop offset="0" stop-color="#232a3a"/><stop offset="1" stop-color="#161b26"/>
+  </radialGradient>
+</defs>
+
+<rect width="1600" height="1100" fill="var(--bg_table)"/>
+<text x="50" y="46" class="f20 b">记分器在 3D 页面里的植入方式</text>
+<text x="50" y="72" class="f13 mut">芯桩不新增：① 铃铛虚线环 = 你的减分进度　② 他人 = 头顶已有状态面板加一行小点　③ 自己 = 右下角已有 HUD 放完整记分器</text>
+
+<!-- ===== 牌桌 ===== -->
+<ellipse cx="800" cy="450" rx="440" ry="300" fill="url(#tableG)" stroke="var(--border_strong)" stroke-width="2"/>
+
+<!-- 牌堆 -->
+<g>
+  <rect x="716" y="452" width="56" height="80" rx="6" fill="var(--bg_elevated)" stroke="var(--border_strong)" stroke-width="1.2"/>
+  <text x="744" y="552" class="f11 mut" text-anchor="middle">抽牌堆</text>
+  <rect x="884" y="452" width="56" height="80" rx="6" fill="var(--bg_elevated)" stroke="var(--border_strong)" stroke-width="1.2"/>
+  <text x="912" y="552" class="f11 mut" text-anchor="middle">弃牌堆</text>
+</g>
+
+<!-- ===== 铃铛 + 虚线进度环（5/8） ===== -->
+<g transform="translate(600,470)">
+  <!-- 底座暗虚线环（未充能：暗红） -->
+  <circle cx="0" cy="0" r="84" fill="none" stroke="var(--danger)" stroke-opacity="0.35" stroke-width="9"
+          stroke-dasharray="9.6 7.4"/>
+  <!-- 已充能弧（5/8 = 225°）青→绿发光 -->
+  <path d="M 0 -84 A 84 84 0 1 1 -49.5 67.9" fill="none" stroke="url(#segFill)" stroke-width="9"
+        stroke-linecap="round" filter="url(#neon)"/>
+  <!-- 铃铛本体 -->
+  <g transform="translate(0,0)">
+    <path d="M -34 24 Q -34 40 0 40 Q 34 40 34 24 L 34 4 Q 34 -40 0 -52 Q -34 -40 -34 4 Z"
+          fill="var(--gold)" stroke="#b58e3f" stroke-width="2"/>
+    <rect x="-40" y="24" width="80" height="8" rx="4" fill="#b58e3f"/>
+    <circle cx="0" cy="40" r="6" fill="#b58e3f"/>
+  </g>
+  <text x="0" y="118" class="f14 b c holo mono">5 / 8</text>
+  <text x="0" y="138" class="f11 mut c">减分进度</text>
+</g>
+
+<!-- 铃铛 hover 气泡 -->
+<g transform="translate(600,300)">
+  <rect x="-150" y="-34" width="300" height="56" rx="10" fill="var(--bg_surface)" fill-opacity="0.97" stroke="var(--holo)" stroke-width="1.4" filter="url(#neon)"/>
+  <polygon points="-8,22 8,22 0,34" fill="var(--bg_surface)"/>
+  <text x="-132" y="2" class="f13 b">减分 5 / 8</text>
+  <text x="132" y="2" class="f12 mut e">还差 3 分可按铃</text>
+</g>
+
+<!-- ===== 头顶状态面板（他人）×3，含 n/8 小点 ===== -->
+<!-- 生成一个面板模板 -->
+<g id="seatPanelTop" transform="translate(690,120)">
+  <rect x="0" y="0" width="220" height="104" rx="12" fill="var(--bg_surface)" fill-opacity="0.94" stroke="var(--border_strong)" stroke-width="1.2"/>
+  <text x="16" y="28" class="f14 b">阿岚</text>
+  <text x="204" y="28" class="f11 mut e">座位 1</text>
+  <!-- 生命/金钱/张数 -->
+  <text x="16" y="52" class="f12"><tspan class="dng">♥</tspan> 2　<tspan class="gold">◉</tspan> 120　<tspan class="sec">▮</tspan> 4</text>
+  <!-- 减分小点 -->
+  <text x="16" y="78" class="f11 mut">减分</text>
+  <g transform="translate(58,68)">
+    <g fill="url(#segFill)"><rect width="12" height="12" rx="3"/><rect x="16" width="12" height="12" rx="3"/><rect x="32" width="12" height="12" rx="3"/></g>
+    <g fill="var(--bg_elevated)" stroke="var(--border)" stroke-width="1">
+      <rect x="48" width="12" height="12" rx="3"/><rect x="64" width="12" height="12" rx="3"/><rect x="80" width="12" height="12" rx="3"/><rect x="96" width="12" height="12" rx="3"/><rect x="112" width="12" height="12" rx="3"/>
+    </g>
+  </g>
+  <text x="204" y="78" class="f11 holo e mono">3/8</text>
+</g>
+<!-- 左 -->
+<use href="#seatPanelTop" transform="translate(-520,360)"/>
+<!-- 右 -->
+<use href="#seatPanelTop" transform="translate(560,360)"/>
+<!-- 上（复制一份内容用不同数字：简化直接再画一个 6/8 的） -->
+<g transform="translate(690,120)">
+  <rect x="0" y="0" width="220" height="104" rx="12" fill="var(--bg_surface)" fill-opacity="0.94" stroke="var(--gold)" stroke-width="1.4"/>
+  <text x="16" y="28" class="f14 b">Kong</text>
+  <text x="204" y="28" class="f11 mut e">座位 2</text>
+  <text x="16" y="52" class="f12"><tspan class="dng">♥</tspan> 1　<tspan class="gold">◉</tspan> 80　<tspan class="sec">▮</tspan> 3</text>
+  <text x="16" y="78" class="f11 mut">减分</text>
+  <g transform="translate(58,68)">
+    <g fill="url(#segFill)" filter="url(#neon)"><rect width="12" height="12" rx="3"/><rect x="16" width="12" height="12" rx="3"/><rect x="32" width="12" height="12" rx="3"/><rect x="48" width="12" height="12" rx="3"/><rect x="64" width="12" height="12" rx="3"/><rect x="80" width="12" height="12" rx="3"/></g>
+    <g fill="var(--bg_elevated)" stroke="var(--border)" stroke-width="1"><rect x="96" width="12" height="12" rx="3"/><rect x="112" width="12" height="12" rx="3"/></g>
+  </g>
+  <text x="204" y="78" class="f11 gold e mono">6/8</text>
+</g>
+<!-- 上连线标签 -->
+<text x="800" y="112" class="f11 mut c">他人：头顶面板（已有）+ 一行 n/8</text>
+
+<!-- 顶部连线指向 -->
+<line x1="800" y1="150" x2="800" y2="176" stroke="var(--border_strong)" stroke-width="1" stroke-dasharray="3 3"/>
+
+<!-- ===== 自己：右下角完整记分器 ===== -->
+<g transform="translate(1150,830)">
+  <rect x="0" y="0" width="400" height="210" rx="18" fill="var(--bg_surface)" fill-opacity="0.93" stroke="var(--holo)" stroke-opacity="0.6" stroke-width="1.5" filter="url(#neon)"/>
+  <g stroke="var(--holo)" stroke-width="2" fill="none" opacity="0.9">
+    <path d="M12 26 L12 14 L24 14"/><path d="M388 26 L388 14 L376 14"/>
+    <path d="M12 184 L12 196 L24 196"/><path d="M388 184 L388 196 L376 196"/>
+  </g>
+  <text x="24" y="40" class="f13 mut">你的减分</text>
+  <text x="24" y="104" class="f40 b acc mono">5</text>
+  <text x="60" y="104" class="f18 mut mono">/ 8</text>
+  <text x="376" y="40" class="f12 sec e">还差 3 分可按铃</text>
+  <g transform="translate(24,150)">
+    <g fill="var(--bg_elevated)" stroke="var(--border)" stroke-width="1">
+      <rect width="40" height="16" rx="4"/><rect x="46" width="40" height="16" rx="4"/><rect x="92" width="40" height="16" rx="4"/>
+      <rect x="138" width="40" height="16" rx="4"/><rect x="184" width="40" height="16" rx="4"/><rect x="230" width="40" height="16" rx="4"/>
+      <rect x="276" width="40" height="16" rx="4"/><rect x="322" width="40" height="16" rx="4"/>
+    </g>
+    <g fill="url(#segFill)" filter="url(#neon)">
+      <rect width="40" height="16" rx="4"/><rect x="46" width="40" height="16" rx="4"/><rect x="92" width="40" height="16" rx="4"/>
+      <rect x="138" width="40" height="16" rx="4"/><rect x="184" width="40" height="16" rx="4"/>
+    </g>
+  </g>
+</g>
+<text x="1350" y="820" class="f11 mut c">自己：右下角已有 HUD 放完整记分器</text>
+<!-- 自己座位 → 右下角 箭头 -->
+<g>
+  <text x="800" y="905" class="f13 sec c">你（头像隐藏，无头顶面板）</text>
+  <path d="M 880 895 Q 1050 895 1130 905" fill="none" stroke="var(--holo)" stroke-width="1.6" stroke-dasharray="5 4"/>
+  <polygon points="1130,905 1116,899 1116,911" fill="var(--holo)"/>
+</g>
+
+<!-- ===== 左下：环状态图例 ===== -->
+<g transform="translate(50,820)">
+  <text x="0" y="0" class="f14 b">铃铛虚线环 = 你的减分进度（本地环）</text>
+  <!-- 0/8 -->
+  <g transform="translate(30,70)">
+    <circle r="30" fill="none" stroke="var(--danger)" stroke-opacity="0.4" stroke-width="7" stroke-dasharray="6 5"/>
+    <text x="0" y="52" class="f10 mut c">0/8 不能按</text>
+  </g>
+  <!-- 5/8 -->
+  <g transform="translate(150,70)">
+    <circle r="30" fill="none" stroke="var(--danger)" stroke-opacity="0.35" stroke-width="7" stroke-dasharray="6 5"/>
+    <path d="M 0 -30 A 30 30 0 1 1 -21.2 21.2" fill="none" stroke="url(#segFill)" stroke-width="7" stroke-linecap="round"/>
+    <text x="0" y="52" class="f10 sec c">5/8 进行中</text>
+  </g>
+  <!-- 8/8 -->
+  <g transform="translate(280,70)">
+    <circle r="30" fill="none" stroke="url(#segFill)" stroke-width="7" filter="url(#neon)"/>
+    <text x="0" y="52" class="f10 gold c">8/8 可按铃</text>
+  </g>
+  <text x="0" y="150" class="f11 mut">满环但没轮到你 = 琥珀「等轮到你」；轮到你且满 = 金铃「可按铃」。</text>
+  <text x="0" y="172" class="f11 mut">hover 铃铛时冒气泡显示「减分 n/8 · 还差 x」。</text>
+</g>
+
+<!-- 加分飞入说明（右下角小注） -->
+<g transform="translate(1150,1055)">
+  <text class="f11 mut">加分飘字从「动作发生的牌」飞向「该玩家的记分位」：</text>
+</g>
+</svg>

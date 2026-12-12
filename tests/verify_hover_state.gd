@@ -37,23 +37,32 @@ func _run() -> void:
 	s["phase"] = 2
 	s["pending"] = {}
 	var d := HoverState.resolve(s, "", {"kind": "deck"})
-	_check("抽牌堆 ACTION", str(d.get("state")) == HoverState.ACTION and str(d.get("title")) == "抽取一张卡牌")
+	_check("抽牌堆 ACTION", str(d.get("state")) == HoverState.ACTION and "可触发" in str(d.get("title")))
 	var s_other := s.duplicate(true); s_other["viewer_id"] = 1
-	_check("其他玩家抽牌堆无状态", HoverState.resolve(s_other, "", {"kind": "deck"}).is_empty())
+	var d_other := HoverState.resolve(s_other, "", {"kind": "deck"})
+	_check("其他玩家抽牌堆不可触发", str(d_other.get("state")) == HoverState.INVALID and "不可触发" in str(d_other.get("title")))
 	s["phase"] = 3
-	_check("抽牌后抽牌堆无状态", HoverState.resolve(s, "", {"kind": "deck"}).is_empty())
+	var d_after := HoverState.resolve(s, "", {"kind": "deck"})
+	_check("抽牌后抽牌堆不可触发", str(d_after.get("state")) == HoverState.INVALID and "不是抽牌阶段" in str(d_after.get("body")))
 
 	# 抽牌阶段弃牌提醒（黄）
 	s = _state(); s["phase"] = 2; s["pending"] = {}
 	var w := HoverState.resolve(s, "", {"kind": "discard"})
-	_check("抽牌阶弃牌 WARNING", str(w.get("state")) == HoverState.WARNING and "无法使用其能力" in str(w.get("body")))
+	_check("抽牌阶弃牌可取得", str(w.get("state")) == HoverState.ACTION and "取弃牌堆顶" in str(w.get("title")))
 	var s_other2 := s.duplicate(true); s_other2["viewer_id"] = 1
 	_check("其他玩家弃牌顶无 WARNING", HoverState.resolve(s_other2, "", {"kind": "discard"}).is_empty())
+	# 铃铛可/不可触发
+	var bell_ok := HoverState.resolve(s, "", {"kind": "hud", "action": "kongbaya"})
+	_check("铃铛可触发", str(bell_ok.get("state")) == HoverState.ACTION and "可触发" in str(bell_ok.get("title")))
+	var s_bell_bad := s.duplicate(true); s_bell_bad["phase"] = 3
+	var bell_bad := HoverState.resolve(s_bell_bad, "", {"kind": "hud", "action": "kongbaya"})
+	_check("铃铛不可触发", str(bell_bad.get("state")) == HoverState.INVALID and "不可触发" in str(bell_bad.get("title")))
 
 	# 当前玩家抽牌后：弃牌堆显示当前大牌能力（ACTION）
 	s = _state()
 	var a := HoverState.resolve(s, "", {"kind": "discard"})
 	_check("抽牌后弃牌 ACTION", str(a.get("state")) == HoverState.ACTION and "9" in str(a.get("body")))
+	_check("弃牌标题为弃牌/触发能力", str(a.get("title")) == "弃牌 / 触发能力")
 	_check("有能力时提示触发", "触发能力" in str(a.get("note")))
 	s["pending"] = {"rank": "K", "suit": "♠", "source": "draw"}
 	var a2 := HoverState.resolve(s, "", {"kind": "discard"})
