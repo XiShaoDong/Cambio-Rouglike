@@ -44,6 +44,11 @@ var _head_idx := -1
 var _eyes: MeshInstance3D
 var _nose = null                # NoseAvatar（挂在 Skeleton3D 下，随头）
 var _hand = null                # AvatarHand（挂在 hand.R 骨骼，随右臂抬/弯）
+var _forearm: MeshInstance3D = null  # 旧：骨骼小臂（保留但不用）
+var _display_pivot: Node3D = null      # 远端持牌：机器人体前的展示手位置
+var _display_hand: AvatarHand = null    # 展示手（皮肤手，归一化尺寸）
+var _display_arm: MeshInstance3D = null # 展示前臂（蓝色圆柱，肘→手）
+var _display_upper: MeshInstance3D = null # 展示上臂（蓝色圆柱，肩→肘）
 var _nose_base_model: Vector3 = NOSE_BASE_MODEL  # 鼻根（模型/骨架空间，由 Eyes AABB 推出）
 var _nose_target_world: Vector3 = Vector3.ZERO   # 鼻子目标世界坐标（ZERO=未伸出）
 var _eye_index := {}          # blendshape name -> index
@@ -151,8 +156,10 @@ func _build() -> void:
 				_jaw_targets.append([mi, ji])
 	_apply_idle_pose()
 	_apply_body_color()
+	_bind_arm_skin()
 	_rerig_right_elbow()
 	_build_hand()
+	_build_forearm()
 	if _skeleton != null:
 		_nose = NoseAvatarScript.new()
 		_nose.name = "Nose"
@@ -174,12 +181,123 @@ func _build_hand() -> void:
 	_hand = AvatarHand.new()
 	_hand.name = "RightHand"
 	attach.add_child(_hand)
-	(_hand as Node3D).scale = Vector3.ONE / bone_s
+	# 归一化到与第一人称手相同的大小（0.03 的 AvatarHand），再抵消 hand.R 骨骼自身缩放。
+	(_hand as Node3D).scale = Vector3.ONE * (0.03 / bone_s)
+	(_hand as Node3D).position = Vector3(-0.0225, 0.0, 0.0)
 	_hand.set_material(_body_mat)
+	_hand.visible = false
+
+
+func _build_forearm() -> void:
+	# 旧骨骼小臂不再使用；远端持牌改用一个固定在身前的展示手（见 _build_display_hand）。
+	return
+
+
+func _build_display_hand() -> void:
+	if _display_pivot != null:
+		return
+	_display_pivot = Node3D.new()
+	_display_pivot.name = "DisplayHandPivot"
+	add_child(_display_pivot)
+	_display_hand = AvatarHand.new()
+	_display_hand.name = "DisplayHand"
+	_display_hand.scale = Vector3.ONE * 0.03
+	_display_hand.position = Vector3(-0.0225, 0.0, 0.0)
+	_display_pivot.add_child(_display_hand)
+	_display_arm = MeshInstance3D.new()
+	_display_arm.name = "DisplayForearm"
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 0.11
+	cyl.bottom_radius = 0.11
+	cyl.height = 1.0
+	cyl.radial_segments = 16
+	_display_arm.mesh = cyl
+	_display_arm.material_override = _body_mat
+	add_child(_display_arm)
+	_display_upper = MeshInstance3D.new()
+	_display_upper.name = "DisplayUpperArm"
+	var cyl2 := CylinderMesh.new()
+	cyl2.top_radius = 0.13
+	cyl2.bottom_radius = 0.13
+	cyl2.height = 1.0
+	cyl2.radial_segments = 16
+	_display_upper.mesh = cyl2
+	_display_upper.material_override = _body_mat
+	add_child(_display_upper)
+	_display_pivot.visible = false
+	_display_hand.visible = false
+	_display_arm.visible = false
+	_display_upper.visible = false
+
+
+func _update_display_hand() -> void:
+	if _display_pivot == null or _display_hand == null:
+		return
+	var show := _action_w > 0.02
+	_display_pivot.visible = show
+	_display_arm.visible = show
+	_display_upper.visible = show
+	if not show:
+		return
+	var center := Vector3(sin(_seat_yaw), 0.0, cos(_seat_yaw))
+	# 机器人面向桌心，其“右手”在观察者左侧。
+	var right := -Vector3(cos(_seat_yaw), 0.0, -sin(_seat_yaw))
+	# 两骨 IK：肩在身侧，手在胸口；肘由极向量求（向下/外），前臂自然上折。
+	# 身体很宽：手臂主要朝屏幕右侧（桌心方向）外伸，少量朝观察者侧，避开身体。
+	var shoulder := global_position + right * 0.55 + Vector3(0.0, 1.20, 0.0) + center * 0.15
+	var hand := global_position + right * 0.35 + Vector3(0.0, 1.80, 0.0) + center * 0.85
+	var l1 := 0.55
+	var l2 := 0.55
+	var to := hand - shoulder
+	var dist := clampf(to.length(), absf(l1 - l2) + 0.001, l1 + l2 - 0.001)
+	var dir := to.normalized()
+	var a := (l1 * l1 - l2 * l2 + dist * dist) / (2.0 * dist)
+	var h := sqrt(maxf(0.0, l1 * l1 - a * a))
+	var pole := right * 0.70 + center * 0.30 - Vector3.UP * 1.0
+	var pole_perp := pole - dir * dir.dot(pole)
+	if pole_perp.length_squared() < 0.000001:
+		pole_perp = Vector3.DOWN
+	var elbow := shoulder + dir * a + pole_perp.normalized() * h
+	_display_pivot.global_position = hand
+	_display_pivot.global_basis = Basis(Vector3.UP, _seat_yaw) * Basis(Vector3(0, 0, 1), deg_to_rad(-90.0))
+	_segment(_display_upper, shoulder, elbow)
+	_segment(_display_arm, elbow, hand)
+
+
+func _segment(mi: MeshInstance3D, a_world: Vector3, b_world: Vector3) -> void:
+	if mi == null:
+		return
+	var a := to_local(a_world)
+	var b := to_local(b_world)
+	var d := b - a
+	var length := d.length()
+	if length <= 0.001:
+		return
+	mi.transform = Transform3D(Basis(Quaternion(Vector3.UP, d.normalized())), (a + b) * 0.5)
+	mi.scale = Vector3(1.0, length, 1.0)
+
+
+func _update_forearm() -> void:
+	# 旧骨骼小臂不再显示；展示手/手臂在 _update_display_hand 里更新。
+	if _forearm != null:
+		_forearm.visible = false
 
 
 ## 原模型的小臂/手没有蒙皮权重（整条手臂刚性绑在上臂），无法弯肘。
 ## 在实例网格上把右臂远端顶点的权重从上臂渐变到 lower_arm.R，得到可弯折的肘部。
+## 原 Arms 网格的 skin 绑定骨骼全 -1；按 bind 名称重新绑到骨架，才能弯肘。
+func _bind_arm_skin() -> void:
+	var arms := _robot.get_node_or_null("Armature/Skeleton3D/Arms") as MeshInstance3D
+	if arms == null or arms.skin == null:
+		return
+	var skin := arms.skin.duplicate() as Skin
+	for b in skin.get_bind_count():
+		var bone := _skeleton.find_bone(skin.get_bind_name(b))
+		if bone >= 0:
+			skin.set_bind_bone(b, bone)
+	arms.skin = skin
+
+
 func _rerig_right_elbow() -> void:
 	var arms := _robot.get_node_or_null("Armature/Skeleton3D/Arms") as MeshInstance3D
 	if arms == null or arms.mesh == null or arms.skin == null:
@@ -359,21 +477,37 @@ func _apply_arm_pose() -> void:
 	var lo_idle := Transform3D(lo_idle_b, idle_elbow)
 	var hand_idle := Transform3D(hand_idle_b, idle_wrist)
 
-	# 动作：方向来自旧 item 抬臂 or HandPose（按座位 yaw 旋到世界）。
-	var use_item := _arm_up
+	# 动作：两骨 IK（肩→肘→腕），肘极向量朝下/外，前臂向上折；
+	# 机器人“右手”在观察者左侧（seat +X 实际是左臂侧）。
+	var use_item := false
 	var st := "item" if use_item else _machine.state()
 	var def: Dictionary = HandPose.def_for(st)
 	var yaw := Basis(Vector3.UP, _seat_yaw)
-	var up_dir: Vector3 = (yaw * (Vector3(ARM_UP_UPPER_DIR) if use_item else (def.get("upper") as Vector3))).normalized()
-	var fore_dir: Vector3 = (yaw * (Vector3(ARM_UP_FORE_DIR) if use_item else (def.get("fore") as Vector3))).normalized()
+	var center := yaw * Vector3(0, 0, 1)
+	var right := yaw * Vector3(-1, 0, 0)
+	# 手在胸口、牌在嘴下：手目标固定，肘由极向量求。
+	# 肩在原骨骼；手目标更朝桌心/屏幕右侧，肘再外顶，保证大臂离开身体可见。
+	var hand_world := global_position + right * 0.25 + Vector3(0, 1.78, 0) + center * 1.30
+	var target := _skeleton.global_transform.affine_inverse() * hand_world
+	var pole_world := right * 0.25 + center * 0.95 - Vector3.UP * 1.0
+	var pole := _skeleton.global_transform.basis.inverse() * pole_world
+	var to := target - shoulder
+	var dist := clampf(to.length(), absf(up_len - fore_len) + 0.001, up_len + fore_len - 0.001)
+	var dir := to.normalized()
+	var a := (up_len * up_len - fore_len * fore_len + dist * dist) / (2.0 * dist)
+	var h := sqrt(maxf(0.0, up_len * up_len - a * a))
+	var pole_perp := pole - dir * dir.dot(pole)
+	if pole_perp.length_squared() < 0.000001:
+		pole_perp = Vector3.DOWN
+	var elbow := shoulder + dir * a + pole_perp.normalized() * h
+	var up_dir := (elbow - shoulder).normalized()
+	var fore_dir := (target - elbow).normalized()
 	var up_b := _aim_basis(up_rest.basis, up_dir)
 	var lo_inherited_b := up_b * lo_local.basis
 	var lo_b := _aim_basis(lo_inherited_b, fore_dir)
-	var elbow := shoulder + up_dir * up_len
-	var wrist := elbow + fore_dir * fore_len
+	var wrist := target
 	var hand_basis: Basis
 	if bool(def.get("grip", false)) and not use_item:
-		# 单手抓握：四指水平（局部 +Y → 水平），掌心朝上，拇指朝演员/相机一侧。
 		hand_basis = Basis(Vector3.UP, _seat_yaw) \
 			* Basis(Vector3(0, 0, 1), Vector3(1, 0, 0), Vector3(0, 1, 0))
 	else:
@@ -385,7 +519,7 @@ func _apply_arm_pose() -> void:
 	var lo_raised := Transform3D(lo_b, elbow)
 	var hand_raised := Transform3D(hand_basis, wrist)
 
-	var w: float = maxf(_arm_p, _action_w)
+	var w: float = _action_w
 	var up_t := _blend_xform(up_idle, up_raised, w)
 	var lo_t := _blend_xform(lo_idle, lo_raised, w)
 	var hand_t := _blend_xform(hand_idle, hand_raised, w)
@@ -414,13 +548,18 @@ func hand_card_transform() -> Transform3D:
 
 ## 手骨姿态（去缩放）：3P 大牌跟手用它，避免继承骨骼 scale 把牌推远。
 func hand_world_transform() -> Transform3D:
+	# 远端持牌：牌挂在展示手（不是骨头，避免手骨把牌拉远）。
+	if _action_w > 0.02 and _display_pivot != null and is_instance_valid(_display_pivot):
+		return _display_pivot.global_transform
 	if _skeleton == null:
 		return global_transform
 	var i := _skeleton.find_bone("hand.R")
 	if i < 0:
 		return global_transform
 	var pose := _skeleton.get_bone_global_pose(i)
-	return Transform3D(pose.basis.orthonormalized(), pose.origin)
+	var sg := _skeleton.global_transform
+	# 手骨 pose 是骨架空间；转成世界坐标（去掉骨骼缩放，避免牌被推远）。
+	return Transform3D(sg.basis.orthonormalized() * pose.basis.orthonormalized(), sg * pose.origin)
 
 func _update_hand_action(delta: float) -> void:
 	var st := _machine.update(delta)
@@ -429,12 +568,17 @@ func _update_hand_action(delta: float) -> void:
 	var def: Dictionary = HandPose.def_for(st)
 	var target_w := 0.0 if st == "idle" else 1.0
 	_action_w = move_toward(_action_w, target_w, delta * 4.5)
+	# 不显示任何手模型；原 Arms 网格只显示到腕。
+	if _hand != null and is_instance_valid(_hand):
+		_hand.visible = false
 	_curl = lerpf(_curl, float(def.get("curl", 0.38)), minf(1.0, delta * 10.0))
 	_thumb = lerpf(_thumb, float(def.get("thumb", 0.38)), minf(1.0, delta * 10.0))
 	if _hand != null and is_instance_valid(_hand):
 		(_hand as AvatarHand).set_curl(_curl)
 		(_hand as AvatarHand).set_thumb(_thumb)
 	_apply_arm_pose()
+	_update_forearm()
+	_update_display_hand()
 
 ## 把骨骼的"长度轴"（本地 Y）从当前朝向转到目标方向，保留 roll。
 func _aim_basis(rest_basis: Basis, dir: Vector3) -> Basis:

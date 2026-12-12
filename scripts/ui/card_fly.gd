@@ -24,6 +24,10 @@ var _tween: Tween = null
 func play(start: Transform3D, end: Transform3D, card_data: Dictionary,
 		start_face_up: bool, end_face_up: bool) -> void:
 	_build()
+	# 终点是竖直卡（pending/手持）时，飞牌本体也用 upright 标签位置；
+	# 否则飞到竖直 pending 后 Label3D 会从卡面法向跳到卡顶，看起来卡牌闪一下。
+	var end_z := end.basis.z.normalized()
+	body.set_upright(end_z.dot(Vector3.UP) > 0.5)
 	_start = start
 	_end = end
 	_start_up = start_face_up
@@ -84,6 +88,8 @@ func _on_done() -> void:
 	_flying = false
 	set_process(false)
 	_apply()
+	# finished 回调会立刻重渲染 pending/手；先把飞牌本体隐藏，避免同一帧两张牌重叠闪一下。
+	visible = false
 	finished.emit()
 	queue_free()
 

@@ -6,8 +6,8 @@ extends RefCounted
 var speed := 3.0          # 恒定移动速度（世界单位/秒）：时长 = 距离 / speed
 var duration_min := 0.15  # 时长下限（仅防止同位置飞行的零时长）
 var arc_height := 0.35
-var flip_start := 0.35
-var flip_end := 0.65
+var flip_start := 0.15
+var flip_end := 0.85
 
 const KEYS := [
 	"speed", "duration_min",

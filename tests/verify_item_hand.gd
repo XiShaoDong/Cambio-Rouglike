@@ -87,6 +87,10 @@ func _test_main_input() -> void:
 	_check("main A/D 切卡", main_node._item_hand_handle_input(_key(KEY_A)) \
 		and main_node._item_hand.selected_id() == ItemCards.INTERFERE_ID)
 	_check("main 空格放下手牌", main_node._item_hand_handle_input(_key(KEY_SPACE)) 		and not main_node._item_hand.is_open())
+	# 重新打开 → 进目标模式 → 空格应直接收起整只手牌（不能只取消目标把手又留下）
+	main_node._item_hand_handle_input(_key(KEY_SPACE))
+	main_node._item_hand_handle_input(_key(KEY_ENTER))
+	_check("目标模式空格收起整只手牌", main_node._item_hand_handle_input(_key(KEY_SPACE)) and not main_node._item_hand.is_open())
 	main_node.queue_free()
 
 func _test_overlay() -> void:
@@ -125,7 +129,8 @@ func _test_overlay() -> void:
 	var base_l: Vector2 = chip_left.position
 	var base_r: Vector2 = chip_right.position
 	_check("A 位于端卡左侧", base_l.x < overlay.card_view(0).position.x)
-	_check("D 以端卡右缘为左边界", base_r.x >= overlay.card_view(overlay.card_count() - 1).position.x + 110.0)
+	var last_card := overlay.card_view(overlay.card_count() - 1)
+	_check("D 以端卡右缘为左边界", base_r.x >= last_card.position.x + last_card.size.x)
 	overlay.select_next(1)
 	_check("选中右卡：A/D 不移动", is_equal_approx(chip_left.position.x, base_l.x) \
 		and is_equal_approx(chip_left.position.y, base_l.y) \

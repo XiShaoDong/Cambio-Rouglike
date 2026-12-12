@@ -32,6 +32,11 @@ func set_selected(on: bool) -> void:
 	selected = on
 	_refresh_style()
 
+## 允许调用方自定义卡面尺寸（道具手牌扇形比商店默认卡略小）。
+func set_card_size(sz: Vector2) -> void:
+	custom_minimum_size = sz
+	size = sz
+
 func card_id() -> String:
 	return str(def.get("id", ""))
 
@@ -80,7 +85,7 @@ func _refresh() -> void:
 	_glyph.text = glyph_text()
 	_glyph.add_theme_color_override("font_color", color)
 	_name.text = card_name()
-	_name.add_theme_color_override("font_color", UITheme.color("text_primary"))
+	_name.add_theme_color_override("font_color", UITheme.color("text_on_card"))
 	tooltip_text = "%s\n%s" % [card_name(), str(def.get("desc", ""))]
 	for c in [_panel, _glyph, _name]:
 		if c is Control:
@@ -90,10 +95,12 @@ func _refresh_style() -> void:
 	if _panel == null:
 		return
 	var style := StyleBoxFlat.new()
-	style.bg_color = UITheme.color("bg_elevated")
-	style.bg_color.a = 0.96
+	style.bg_color = UITheme.color("card_face_bg")
 	style.set_corner_radius_all(10)
 	style.set_content_margin_all(6)
-	style.border_color = UITheme.color("accent") if selected else UITheme.color("border")
+	style.border_color = UITheme.color("accent") if selected else UITheme.color("card_border")
 	style.set_border_width_all(3 if selected else 1)
+	style.shadow_color = Color(0.0, 0.0, 0.0, 0.35)
+	style.shadow_size = 6
+	style.shadow_offset = Vector2(0, 3)
 	_panel.add_theme_stylebox_override("panel", style)

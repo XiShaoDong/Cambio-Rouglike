@@ -44,7 +44,12 @@ static func compose(start: Transform3D, end: Transform3D, p: float,
 	var t := path_t(p)
 	var origin := start.origin.lerp(end.origin, t)
 	origin.y += arc_lift(p, cfg)
-	var basis := start.basis.slerp(end.basis, t)
+	# 旋转用正交化 basis 做 slerp；缩放单独插值。
+	# 直接对带 0.5 缩放的 end.basis 调 slerp 在部分情况下会让旋转看起来没生效。
+	var basis := start.basis.orthonormalized().slerp(end.basis.orthonormalized(), t)
+	basis = basis.scaled(start.basis.get_scale().lerp(end.basis.get_scale(), t))
 	var roll := deg_to_rad(roll_start_deg + roll_delta_deg * flip_t(p, cfg))
 	basis = basis * Basis(Vector3(0.0, 0.0, 1.0), roll)
+	# 位置和姿态用同一条进度：起止 basis 已经包含 flat/upright 状态，
+	# slerp 会在飞行过程中把牌从平躺转到立起（或反之），终点与落地卡一致。
 	return {"origin": origin, "basis": basis}
