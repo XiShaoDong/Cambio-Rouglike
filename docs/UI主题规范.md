@@ -114,4 +114,3 @@ main.gd（HTML 角色：节点/布局）  →  UITheme.color("token")（CSS 角�
 
 - 3D 按钮/面板/看板/信息框统一走 `UIStyle`；不要在新 UI 里写 `Color("...")`。
 - `UIStyle.info_box(state)` 负责圆角、状态描边、状态条与阴影；`hover_color(state)` 供 CardBlock 虚线框使用。
-

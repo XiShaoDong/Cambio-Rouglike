@@ -4,6 +4,8 @@
 # 用法：
 #   tools/run_all_tests.sh                  # 全量
 #   tools/run_all_tests.sh --quick          # 只跑单进程核心回归，跳过双实例/网络注入
+#   tools/run_all_tests.sh --area core      # 只跑某范围：core|ui|table3d|lobby|net|shop
+#   tools/run_all_tests.sh --area table3d --quick
 #
 # 环境变量：
 #   GODOT=/path/to/Godot   覆盖 Godot 可执行路径（默认 macOS 安装路径）
@@ -15,12 +17,57 @@ cd "$(dirname "$0")/.." || exit 1
 
 GODOT="${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}"
 QUICK=0
-for a in "$@"; do
-	case "$a" in
-		--quick) QUICK=1 ;;
-		*) echo "未知参数: $a"; exit 2 ;;
+AREA=""
+while [ $# -gt 0 ]; do
+	case "$1" in
+		--quick) QUICK=1; shift ;;
+		--area) AREA="${2:-}"; shift 2 ;;
+		--area=*) AREA="${1#*=}"; shift ;;
+		*) echo "未知参数: $1"; exit 2 ;;
 	esac
 done
+case "$AREA" in
+	""|core|ui|table3d|lobby|net|shop) ;;
+	*) echo "未知 area: $AREA（可选 core|ui|table3d|lobby|net|shop）"; exit 2 ;;
+esac
+
+# 按 area 过滤测试 label。一个测试可以属于多个 area。
+area_matches() {
+	local area="$1" label="$2"
+	case "$area" in
+		core)
+			case "$label" in
+				protocol|swap|discard_take_discard|duel|reconnect|kongbaya|settlement|series|economy|shop|relics|relic_rules|relic_ui|item_cards|item_hand|turn_effect|turn_effect_rules|reduction|slap_burst|e2e_code) return 0 ;;
+			esac ;;
+		ui)
+			case "$label" in
+				actions|stat_panel|hint|hint_hud|card_animation|card_fly|q_hold|j_swap|manual|keybind|card_tooltip|hover_state|card_order|card_skin|restart|hand_pose|item_hand|tutorial|settlement|swap|duel|nose) return 0 ;;
+			esac ;;
+		table3d)
+			case "$label" in
+				table3d_layout|table3d|table3d_mouse|table3d_interaction|table3d_exchange|table3d_relics|camera_fly|card_fly|card_animation|board3d|manual|robot_avatar|nose|mark|emote|hover_state|card_tilt) return 0 ;;
+			esac ;;
+		lobby)
+			case "$label" in
+				lobby|directory_client|pool_registrar|account_client|steam_stub|dedicated|e2e_code|room_pool_e2e) return 0 ;;
+			esac ;;
+		net)
+			case "$label" in
+				net|proxy/*|protocol|reconnect|dedicated|e2e_code|room_pool_e2e) return 0 ;;
+			esac ;;
+		shop)
+			case "$label" in
+				shop|relics|relic_rules|relic_ui|table3d_relics|item_cards|item_hand|economy|series) return 0 ;;
+			esac ;;
+	esac
+	return 1
+}
+
+should_skip() {
+	[ -n "$AREA" ] || return 1
+	area_matches "$AREA" "$1" && return 1
+	return 0
+}
 
 PASS=0; FAIL=0
 FAILED=()
@@ -31,6 +78,10 @@ say() { printf '%s\n' "$*"; }
 # 单进程测试：<label> <scene.tscn> [额外参数...]
 run_single() {
 	local label="$1"; shift
+	if should_skip "$label"; then
+		say "SKIP  $label  (area=$AREA)"
+		return 0
+	fi
 	local out
 	out="$("$GODOT" --headless --path . "$@" 2>&1)"
 	local rc=$?
@@ -47,6 +98,10 @@ run_single() {
 # 双实例测试：<label> <scene.tscn> <host参数> <client参数>
 run_dual() {
 	local label="$1"; local scene="$2"; local host_args="$3"; local client_args="$4"
+	if should_skip "$label"; then
+		say "SKIP  $label  (area=$AREA)"
+		return 0
+	fi
 	local logbase="${label//\//_}"
 	"$GODOT" --headless --path . "$scene" -- $host_args > "$TMP/$logbase.host.log" 2>&1 &
 	local hp=$!
@@ -140,6 +195,9 @@ run_single "slap_burst" res://tests/verify_slap_burst.tscn
 run_single "card_tilt"  res://tests/verify_card_tilt_math.tscn
 run_single "tutorial"   res://tests/verify_tutorial.tscn
 run_single "audio_sfx"  res://tests/verify_audio_sfx.tscn
+run_single "hand_pose"  res://tests/verify_hand_pose.tscn
+run_single "reduction"  res://tests/verify_reduction.tscn
+run_single "table3d_tuner" res://tests/verify_table3d_tuner.tscn
 
 if [ "$QUICK" -eq 1 ]; then
 	say ""
@@ -159,8 +217,26 @@ if command -v python3 >/dev/null 2>&1; then
 		"-role host -port 17099 -dir http://127.0.0.1:8080" \
 		"-role client -port 17099 -dir http://127.0.0.1:8080"
 	kill "$_DIRPID" 2>/dev/null
+	wait "$_DIRPID" 2>/dev/null
 else
 	say "SKIP  e2e_code  (python3 缺失)"
+fi
+
+say "== 房间池 E2E（目录 + --pool 实例 + creator/joiner）=="
+if command -v python3 >/dev/null 2>&1; then
+	python3 server/directory/directory.py --port 18191 > "$TMP/dir_pool.log" 2>&1 &
+	_POOL_DIR_PID=$!
+	sleep 1
+	"$GODOT" --headless --path . res://scenes/server.tscn -- --port 17107 --pool --directory http://127.0.0.1:18191 > "$TMP/pool_server.log" 2>&1 &
+	_POOL_SRV_PID=$!
+	sleep 2
+	run_dual "room_pool_e2e" res://tests/verify_room_pool_e2e.tscn \
+		"-role creator -dir http://127.0.0.1:18191" \
+		"-role joiner -dir http://127.0.0.1:18191"
+	kill "$_POOL_SRV_PID" "$_POOL_DIR_PID" 2>/dev/null
+	wait "$_POOL_SRV_PID" "$_POOL_DIR_PID" 2>/dev/null
+else
+	say "SKIP  room_pool_e2e  (python3 缺失)"
 fi
 
 say "== 网络条件注入测试（ProxyRelay UDP 中继）=="
