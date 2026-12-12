@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0c0f16"/>
+      <stop offset="1" stop-color="#151a25"/>
+    </linearGradient>
+    <radialGradient id="tableGlow" cx="50%" cy="50%" r="60%">
+      <stop offset="0" stop-color="#2a3346"/>
+      <stop offset="1" stop-color="#1a2030"/>
+    </radialGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#000" flood-opacity="0.35"/>
+    </filter>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow dx="0" dy="0" stdDeviation="10" flood-color="#526BDE" flood-opacity="0.55"/>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="760" fill="url(#bg)"/>
+  <text x="640" y="742" fill="#707B90" font-size="12" text-anchor="middle">建议方案 A（静态显示）· margin=56 · 四角只显示、不 hover/不点击 · 中央留空给牌桌</text>
+
+  <rect x="56" y="56" width="1168" height="648" fill="none" stroke="#526BDE" stroke-opacity="0.14" stroke-dasharray="2 10"/>
+
+  <!-- table -->
+  <ellipse cx="640" cy="400" rx="440" ry="210" fill="url(#tableGlow)" stroke="#3a4a66" stroke-width="2"/>
+  <ellipse cx="640" cy="400" rx="402" ry="180" fill="none" stroke="#2a3548" stroke-width="1" stroke-dasharray="4 8"/>
+
+  <!-- far seat moved down: avoid HintHud overlap -->
+  <g filter="url(#shadow)">
+    <rect x="570" y="132" width="140" height="28" rx="8" fill="#1E2330" fill-opacity="0.94" stroke="#353C4D"/>
+    <text x="640" y="151" fill="#F1F3F9" font-size="14" text-anchor="middle">玩家 B</text>
+    <g fill="#26304a" stroke="#526BDE" stroke-opacity="0.45">
+      <rect x="576" y="168" width="30" height="42" rx="4"/>
+      <rect x="612" y="168" width="30" height="42" rx="4"/>
+      <rect x="648" y="168" width="30" height="42" rx="4"/>
+      <rect x="684" y="168" width="30" height="42" rx="4"/>
+    </g>
+    <path d="M640 214 l8 -12 h-16 z" fill="#C94F61"/>
+    <text x="640" y="232" fill="#C94F61" font-size="11" text-anchor="middle">当前行动者</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="148" y="345" width="132" height="28" rx="8" fill="#1E2330" fill-opacity="0.94" stroke="#353C4D"/>
+    <text x="214" y="364" fill="#F1F3F9" font-size="14" text-anchor="middle">玩家 C</text>
+    <g fill="#26304a" stroke="#526BDE" stroke-opacity="0.45">
+      <rect x="154" y="382" width="28" height="40" rx="4"/>
+      <rect x="188" y="382" width="28" height="40" rx="4"/>
+      <rect x="222" y="382" width="28" height="40" rx="4"/>
+      <rect x="256" y="382" width="28" height="40" rx="4"/>
+    </g>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="1000" y="345" width="132" height="28" rx="8" fill="#1E2330" fill-opacity="0.94" stroke="#353C4D"/>
+    <text x="1066" y="364" fill="#F1F3F9" font-size="14" text-anchor="middle">玩家 D</text>
+    <g fill="#26304a" stroke="#526BDE" stroke-opacity="0.45">
+      <rect x="1006" y="382" width="28" height="40" rx="4"/>
+      <rect x="1040" y="382" width="28" height="40" rx="4"/>
+      <rect x="1074" y="382" width="28" height="40" rx="4"/>
+      <rect x="1108" y="382" width="28" height="40" rx="4"/>
+    </g>
+  </g>
+
+  <!-- viewer hand -->
+  <g filter="url(#shadow)">
+    <text x="640" y="586" fill="#A3ADC0" font-size="12" text-anchor="middle">你的手牌</text>
+    <g fill="#26304a" stroke="#526BDE" stroke-opacity="0.5">
+      <rect x="500" y="600" width="56" height="78" rx="5"/>
+      <rect x="564" y="600" width="56" height="78" rx="5"/>
+      <rect x="628" y="600" width="56" height="78" rx="5"/>
+      <rect x="692" y="600" width="56" height="78" rx="5"/>
+    </g>
+  </g>
+
+  <!-- center -->
+  <g filter="url(#shadow)">
+    <rect x="530" y="350" width="52" height="72" rx="5" fill="#1E2330" stroke="#526BDE" stroke-opacity="0.6"/>
+    <text x="556" y="390" fill="#F1F3F9" font-size="13" text-anchor="middle">30/54</text>
+    <rect x="706" y="350" width="52" height="72" rx="5" fill="#F1F3F9" fill-opacity="0.9" stroke="#C9D1DC"/>
+    <text x="732" y="390" fill="#1a2230" font-size="14" text-anchor="middle">9♠</text>
+    <circle cx="480" cy="410" r="15" fill="#F6D77A" fill-opacity="0.9" stroke="#d4b552" stroke-width="2"/>
+    <g filter="url(#glow)">
+      <rect x="612" y="318" width="56" height="82" rx="5" fill="#F1F3F9" stroke="#8294FF" stroke-width="2"/>
+      <text x="640" y="364" fill="#10151f" font-size="20" text-anchor="middle">Q♦</text>
+    </g>
+  </g>
+  <g stroke="#3ef0f7" stroke-width="1.6" opacity="0.9">
+    <circle cx="640" cy="400" r="7" fill="none"/>
+    <line x1="640" y1="386" x2="640" y2="394"/>
+    <line x1="640" y1="406" x2="640" y2="414"/>
+    <line x1="626" y1="400" x2="634" y2="400"/>
+    <line x1="646" y1="400" x2="654" y2="400"/>
+  </g>
+
+  <!-- top-left: compact round chip (static) -->
+  <g filter="url(#shadow)">
+    <rect x="56" y="56" width="104" height="38" rx="10" fill="#1E2330" fill-opacity="0.94" stroke="#353C4D"/>
+    <text x="108" y="81" fill="#F1F3F9" font-size="18" text-anchor="middle">R1/5</text>
+  </g>
+
+  <!-- top-right: compact effect chip (static) -->
+  <g filter="url(#shadow)">
+    <rect x="1074" y="56" width="150" height="38" rx="10" fill="#252F52" stroke="#526BDE"/>
+    <rect x="1086" y="63" width="24" height="24" rx="4" fill="#151821" stroke="#8294FF" stroke-opacity="0.7"/>
+    <text x="1098" y="80" fill="#F1F3F9" font-size="14" text-anchor="middle">6</text>
+    <text x="1120" y="81" fill="#F1F3F9" font-size="14">顺时针传递</text>
+  </g>
+
+  <!-- top-center: slimmer static HintHud -->
+  <g filter="url(#shadow)">
+    <rect x="430" y="24" width="420" height="102" rx="14" fill="none" stroke="#8294FF" stroke-opacity="0.32" stroke-dasharray="6 6"/>
+    <rect x="550" y="32" width="100" height="40" rx="20" fill="#151821" fill-opacity="0.9" stroke="#6B7FB5" stroke-width="2"/>
+    <text x="600" y="59" fill="#F1F3F9" font-size="22" text-anchor="middle">28</text>
+    <text x="640" y="94" fill="#F1F3F9" font-size="17" text-anchor="middle">Draw from the deck or the discard pile</text>
+    <rect x="480" y="102" width="320" height="22" rx="7" fill="#151821" fill-opacity="0.75" stroke="#353C4D"/>
+    <text x="640" y="118" fill="#53C99A" font-size="13" text-anchor="middle">SLAP OPEN  ·  3</text>
+    <rect x="480" y="102" width="210" height="3" rx="1.5" fill="#53C99A"/>
+  </g>
+
+  <!-- bottom-left: static compact key hints (no panel) -->
+  <g>
+    <text x="56" y="606" fill="#707B90" font-size="12">按键</text>
+    <g font-size="14" fill="#F1F3F9">
+      <text x="56" y="632">道具</text>
+      <text x="196" y="632">标记</text>
+      <text x="56" y="662">放大</text>
+      <text x="196" y="662">手册</text>
+    </g>
+    <g fill="#151821" stroke="#526BDE" stroke-opacity="0.45">
+      <rect x="96" y="618" width="62" height="20" rx="5"/>
+      <rect x="236" y="618" width="34" height="20" rx="5"/>
+      <rect x="96" y="648" width="54" height="20" rx="5"/>
+      <rect x="236" y="648" width="40" height="20" rx="5"/>
+    </g>
+    <g font-size="11" fill="#F1F3F9" text-anchor="middle">
+      <text x="127" y="632">Space</text>
+      <text x="253" y="632">D</text>
+      <text x="123" y="662">右键</text>
+      <text x="256" y="662">Tab</text>
+    </g>
+  </g>
+
+  <!-- bottom-left: compact card order strip -->
+  <g filter="url(#shadow)">
+    <rect x="56" y="676" width="250" height="28" rx="8" fill="#1E2330" fill-opacity="0.86" stroke="#353C4D"/>
+    <text x="70" y="695" fill="#A3ADC0" font-size="12">牌序</text>
+    <rect x="102" y="681" width="44" height="18" rx="5" fill="#151821" stroke="#353C4D"/>
+    <text x="124" y="694" fill="#A3ADC0" font-size="11" text-anchor="middle">SHIFT</text>
+    <g fill="#1E2330" stroke="#8294FF" stroke-opacity="0.55">
+      <rect x="156" y="682" width="18" height="16" rx="2"/>
+      <rect x="178" y="682" width="18" height="16" rx="2"/>
+      <rect x="200" y="682" width="18" height="16" rx="2"/>
+      <rect x="222" y="682" width="18" height="16" rx="2"/>
+      <rect x="244" y="682" width="18" height="16" rx="2"/>
+    </g>
+  </g>
+
+  <!-- bottom-right: self stats + score preview -->
+  <g filter="url(#shadow)">
+    <rect x="974" y="648" width="250" height="56" rx="14" fill="#FEF0E4" fill-opacity="0.95" stroke="#353C4D"/>
+    <text x="994" y="682" fill="#C94F61" font-size="18">♥ 2</text>
+    <text x="1052" y="682" fill="#E8B86D" font-size="18">● 100</text>
+    <text x="1128" y="682" fill="#1a2230" font-size="18">▭ 4</text>
+    <line x1="1172" y1="660" x2="1172" y2="692" stroke="#353C4D"/>
+    <text x="1188" y="682" fill="#526BDE" font-size="18">12</text>
+    <text x="1174" y="700" fill="#707B90" font-size="10">预计分</text>
+  </g>
+
+  <!-- static annotation -->
+  <g fill="#526BDE" font-size="11">
+    <text x="56" y="42">① 回合：只显示</text>
+    <text x="1074" y="42">② 效果：只显示</text>
+    <text x="56" y="590">③ 按键：静态两列</text>
+    <text x="1204" y="636" text-anchor="end">④ 自身状态 + 分数预览</text>
+  </g>
+</svg>
